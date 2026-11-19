@@ -280,7 +280,9 @@ Return the Secret keys holding the S3 access and secret key, as a dict with "acc
 */}}
 {{- define "storageService.s3.secretKeys" -}}
 {{- if include "storageService.s3.external" . -}}
-{{- dict "accessKey" "accessKey" "secretKey" "secretKey" | toJson -}}
+    {{- $akName := .Values.storageService.s3.existingSecretAccessKeyName | default "accessKey" -}}
+    {{- $skName := .Values.storageService.s3.existingSecretSecretKeyName | default "secretKey" -}}
+    {{- dict "accessKey" $akName "secretKey" $skName | toJson -}}
 {{- else -}}
 {{- dict "accessKey" "admin_access_key_id" "secretKey" "admin_secret_access_key" | toJson -}}
 {{- end -}}
