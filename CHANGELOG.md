@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.4.2](https://github.com/PrivateAIM/helm/compare/root-1.4.1...root-1.4.2) (2026-12-01)
+
+
+### Bug Fixes
+
+* **flame-hub:** keep Grafana and Seaweed PVCs on helm uninstall ([#234](https://github.com/PrivateAIM/helm/issues/234)) ([21265a6](https://github.com/PrivateAIM/helm/commit/21265a66cc3dd7d484bede82d89d3adc95a1f63a))
+* **flame-hub:** set pinned hub images to pullPolicy: IfNotPresent; pin images that were set to "latest" until now ([#233](https://github.com/PrivateAIM/helm/issues/233)) ([6ca74a7](https://github.com/PrivateAIM/helm/commit/6ca74a7e5fb1e025daf3b6d88beb3e55234e9106))
+* **mb:** bump message broker image ([83529e6](https://github.com/PrivateAIM/helm/commit/83529e6eb55911c6b0b25d415b70e58a1e95af7a))
+* **node:** bump node-storage-service to v1.3.0 ([b787759](https://github.com/PrivateAIM/helm/commit/b7877596e49780cffa7bc0fb042ec6a73b68c4b1))
+* **po:** update to patched nginx image ([2515b7b](https://github.com/PrivateAIM/helm/commit/2515b7b190b75219dcd1153d3b75d849856af82c))
+
 ## [1.4.1](https://github.com/PrivateAIM/helm/compare/root-1.4.0...root-1.4.1) (2026-11-19)
 
 

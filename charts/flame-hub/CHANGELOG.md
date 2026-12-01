@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.2](https://github.com/PrivateAIM/helm/compare/flame-hub-1.4.1...flame-hub-1.4.2) (2026-12-01)
+
+
+### Bug Fixes
+
+* **flame-hub:** keep Grafana and Seaweed PVCs on helm uninstall ([#234](https://github.com/PrivateAIM/helm/issues/234)) ([21265a6](https://github.com/PrivateAIM/helm/commit/21265a66cc3dd7d484bede82d89d3adc95a1f63a))
+* **flame-hub:** set pinned hub images to pullPolicy: IfNotPresent; pin images that were set to "latest" until now ([#233](https://github.com/PrivateAIM/helm/issues/233)) ([6ca74a7](https://github.com/PrivateAIM/helm/commit/6ca74a7e5fb1e025daf3b6d88beb3e55234e9106))
+
 ## [1.4.1](https://github.com/PrivateAIM/helm/compare/flame-hub-1.4.0...flame-hub-1.4.1) (2026-11-19)
 
 

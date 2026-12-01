@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.4.2](https://github.com/PrivateAIM/helm/compare/flame-node-1.4.1...flame-node-1.4.2) (2026-12-01)
+
+
+### Bug Fixes
+
+* **mb:** bump message broker image ([83529e6](https://github.com/PrivateAIM/helm/commit/83529e6eb55911c6b0b25d415b70e58a1e95af7a))
+* **node:** bump node-storage-service to v1.3.0 ([b787759](https://github.com/PrivateAIM/helm/commit/b7877596e49780cffa7bc0fb042ec6a73b68c4b1))
+* **po:** update to patched nginx image ([2515b7b](https://github.com/PrivateAIM/helm/commit/2515b7b190b75219dcd1153d3b75d849856af82c))
+
 ## [1.4.1](https://github.com/PrivateAIM/helm/compare/flame-node-1.4.0...flame-node-1.4.1) (2026-11-19)
 
 
