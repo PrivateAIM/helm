@@ -124,6 +124,16 @@ entries:
   blaze:
   - apiVersion: v2
     appVersion: 0.34.0
+    created: "2026-12-04T11:08:06.332307636Z"
+    description: A Helm chart for Kubernetes
+    digest: f10f0e1f5902aa0f8286eb4dfaebc56addf090b21bcc1bdf2d6968428b445c06
+    name: blaze
+    type: application
+    urls:
+    - https://github.com/PrivateAIM/helm/releases/download/blaze-1.5.0/blaze-1.5.0.tgz
+    version: 1.5.0
+  - apiVersion: v2
+    appVersion: 0.34.0
     created: "2026-12-01T10:41:25.974908987Z"
     description: A Helm chart for Kubernetes
     digest: efa3820215bc2c41a3d3f492df30096b9fcf778b6f771970bb96727de1066285
@@ -303,6 +313,36 @@ entries:
     - https://github.com/PrivateAIM/helm/releases/download/blaze-0.0.4/blaze-0.0.4.tgz
     version: 0.0.4
   flame-hub:
+  - apiVersion: v2
+    appVersion: 0.1.0
+    created: "2026-12-04T11:08:06.565998114Z"
+    dependencies:
+    - name: seaweedfs
+      repository: https://seaweedfs.github.io/seaweedfs/helm
+      version: 4.48.0
+    - name: grafana
+      repository: https://grafana-community.github.io/helm-charts
+      version: 14.0.1
+    - name: victoria-logs-cluster
+      repository: https://victoriametrics.github.io/helm-charts/
+      version: 0.2.9
+    - name: prometheus
+      repository: oci://registry-1.docker.io/bitnamicharts
+      version: 2.1.23
+    - condition: harbor.enabled
+      name: harbor
+      repository: https://helm.goharbor.io
+      version: 1.19.4
+    - name: authup
+      repository: https://helm.authup.org
+      version: 0.5.6
+    description: A Helm chart for Kubernetes
+    digest: 414c8dd9580e455320a37baa4076b42dc824393d06118a1a8293a2498ae73f7b
+    name: flame-hub
+    type: application
+    urls:
+    - https://github.com/PrivateAIM/helm/releases/download/flame-hub-1.5.0/flame-hub-1.5.0.tgz
+    version: 1.5.0
   - apiVersion: v2
     appVersion: 0.1.0
     created: "2026-12-01T10:41:26.242121414Z"
@@ -1296,6 +1336,45 @@ entries:
   flame-node:
   - apiVersion: v2
     appVersion: 0.2.2
+    created: "2026-12-04T11:08:06.842002142Z"
+    dependencies:
+    - alias: dataStore
+      condition: dataStore.enabled
+      name: flame-node-data-store
+      repository: file://./flame-node-data-store
+      version: 1.5.0
+    - name: kong
+      repository: https://charts.konghq.com
+      version: 2.52.0
+    - alias: postgresql
+      name: postgres
+      repository: https://groundhog2k.github.io/helm-charts
+      version: 1.5.8
+    - alias: kong-postgresql
+      name: postgres
+      repository: https://groundhog2k.github.io/helm-charts
+      version: 1.5.8
+    - condition: seaweedfs.enabled
+      name: seaweedfs
+      repository: https://seaweedfs.github.io/seaweedfs/helm
+      version: 4.37.0
+    - name: mongodb
+      repository: https://groundhog2k.github.io/helm-charts
+      version: 0.7.1
+    - alias: victorialogs
+      condition: victorialogs.enabled
+      name: victoria-logs-single
+      repository: https://victoriametrics.github.io/helm-charts
+      version: 0.12.1
+    description: A Helm chart for deploying the Flame Node
+    digest: a931e7a8e65fc8628e2fd523f7151535ce57ddfcd644bcea38df6479254f074e
+    name: flame-node
+    type: application
+    urls:
+    - https://github.com/PrivateAIM/helm/releases/download/flame-node-1.5.0/flame-node-1.5.0.tgz
+    version: 1.5.0
+  - apiVersion: v2
+    appVersion: 0.2.2
     created: "2026-12-01T10:41:26.489065476Z"
     dependencies:
     - alias: dataStore
@@ -2064,6 +2143,24 @@ entries:
   flame-node-data-store:
   - apiVersion: v2
     appVersion: 0.9.0
+    created: "2026-12-04T11:08:07.092036322Z"
+    dependencies:
+    - name: blaze
+      repository: file://blaze
+      version: 1.5.0
+    - name: seaweedfs
+      repository: https://seaweedfs.github.io/seaweedfs/helm
+      version: 4.39.0
+    description: A Helm chart for deploying blaze (FHIR) and seaweedfs (S3) data stores
+      for testing the Flame Node
+    digest: 223a4ca3ba5bc6daa2ae24678392040637eb4c57101a1eebaa253b79618ef998
+    name: flame-node-data-store
+    type: application
+    urls:
+    - https://github.com/PrivateAIM/helm/releases/download/flame-node-data-store-1.5.0/flame-node-data-store-1.5.0.tgz
+    version: 1.5.0
+  - apiVersion: v2
+    appVersion: 0.9.0
     created: "2026-12-01T10:41:26.758052782Z"
     dependencies:
     - name: blaze
@@ -2733,4 +2830,4 @@ entries:
     urls:
     - https://github.com/PrivateAIM/helm/releases/download/openebs-wrapper-0.0.11/openebs-wrapper-0.0.11.tgz
     version: 0.0.11
-generated: "2026-12-01T10:41:26.758271511Z"
+generated: "2026-12-04T11:08:07.092470803Z"
