@@ -79,7 +79,7 @@ global:
 image:
     registry: ghcr.io
     repository: privateaim/hub
-    tag: 0.21.1
+    tag: 0.21.2
     pullPolicy: IfNotPresent
 
 # TRUST_PROXY of serverCore, serverStorage, serverTelemetry and serverMessenger: which
