@@ -327,6 +327,13 @@ authup:
         # unlisted origin cannot complete a login and only fails at the first login attempt.
         trustedOrigins:
             - '{{ include "flameHub.uiDomain" . }}'
+        # Extra env for the authup server (map of NAME: value).
+        config:
+            # Accept a just-rotated refresh token for a few seconds instead of
+            # revoking the session as a replay. The Hub UI can present one refresh
+            # token twice (two tabs, or two server renders across UI replicas),
+            # and authup's default of 0 then logs the user out (authup#3925).
+            TOKEN_REFRESH_GRACE_PERIOD: "10"
         # Read the DB user from the same Secret as the password. externalDatabase.user
         # is a plain value, but an env entry outranks the chart's env ConfigMap, so this
         # avoids duplicating postgresql.auth.username as a second source of truth.
