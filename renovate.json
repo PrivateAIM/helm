@@ -1,0 +1,74 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", ":semanticCommits"],
+  "baseBranchPatterns": ["develop"],
+  "labels": ["dependencies"],
+  "enabledManagers": ["helmv3", "helm-values", "github-actions"],
+  "helm-values": {
+    "managerFilePatterns": ["/^charts/.+/values[^/]*\\.ya?ml$/"]
+  },
+  "minimumReleaseAge": "3 days",
+  "packageRules": [
+    {
+      "description": "Hub and node never share a branch or PR: per-chart branch prefix. deps(...) commits: release-please lists them under Dependencies and cuts a patch release once the bump reaches master (chore would not release)",
+      "matchFileNames": ["charts/flame-hub/**"],
+      "additionalBranchPrefix": "hub-",
+      "semanticCommitType": "deps",
+      "semanticCommitScope": "flame-hub"
+    },
+    {
+      "matchFileNames": ["charts/flame-node/**"],
+      "additionalBranchPrefix": "node-",
+      "semanticCommitType": "deps",
+      "semanticCommitScope": "flame-node"
+    },
+    {
+      "description": "Own FLAME images: no soak time",
+      "matchPackageNames": ["ghcr.io/privateaim/**"],
+      "minimumReleaseAge": "0 days"
+    },
+    {
+      "description": "Majors only after approval on the Dependency Dashboard (postgres, redis, rabbitmq and mongodb majors need a data migration)",
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Chart bumps get their own branches: otherwise the kong chart and the kong image share renovate/node-kong-3.x",
+      "matchManagers": ["helmv3"],
+      "matchFileNames": ["charts/flame-hub/**"],
+      "additionalBranchPrefix": "hub-chart-"
+    },
+    {
+      "matchManagers": ["helmv3"],
+      "matchFileNames": ["charts/flame-node/**"],
+      "additionalBranchPrefix": "node-chart-"
+    },
+    {
+      "description": "The test data-store chart commits its subchart archives; rebuild them on a bump",
+      "matchFileNames": ["charts/flame-node/flame-node-data-store/Chart.yaml"],
+      "postUpdateOptions": ["helmUpdateSubChartArchives"]
+    },
+    {
+      "description": "Harbor proxy-cache copies in values_harbor.yaml: look up the Docker Hub original so they move with values.yaml. Add a rule for each tagged image there",
+      "matchDepNames": ["harbor.hub.privateaim.de/node-images/library/busybox"],
+      "overridePackageName": "busybox"
+    },
+    {
+      "description": "One busybox PR per chart (the branch prefix keeps hub and node apart)",
+      "matchDepNames": ["busybox", "harbor.hub.privateaim.de/node-images/library/busybox"],
+      "groupName": "busybox"
+    },
+    {
+      "description": "flame-node only: node and data-store SeaweedFS charts and the bucket-init image move together. The hub's SeaweedFS chart gets its own PR",
+      "matchFileNames": ["charts/flame-node/**"],
+      "matchDepNames": ["seaweedfs", "chrislusf/seaweedfs"],
+      "groupName": "seaweedfs",
+      "additionalBranchPrefix": "node-"
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "semanticCommitType": "ci",
+      "semanticCommitScope": null
+    }
+  ]
+}
