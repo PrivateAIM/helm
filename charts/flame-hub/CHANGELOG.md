@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.5.0](https://github.com/PrivateAIM/helm/compare/flame-hub-1.4.2...flame-hub-1.5.0) (2026-12-04)
+
+
+### Features
+
+* **hub:** bump hub to v0.21.3 ([006208c](https://github.com/PrivateAIM/helm/commit/006208c4771b14822778546610cbcd595bfa778f))
+
+
+### Bug Fixes
+
+* **flame-hub:** bump hub to 0.21.0 and stop passing COOKIE_PREFIX to the backends ([#236](https://github.com/PrivateAIM/helm/issues/236)) ([8903282](https://github.com/PrivateAIM/helm/commit/890328207d7a5d71b2d418f687674095f1fe1408))
+* **flame-hub:** bump the hub image to 0.21.1 ([#237](https://github.com/PrivateAIM/helm/issues/237)) ([cd18462](https://github.com/PrivateAIM/helm/commit/cd18462ea31fc30fb37a60820f9a42eb730933f0))
+* **flame-hub:** give authup a refresh-token grace period ([3d1b896](https://github.com/PrivateAIM/helm/commit/3d1b896d64a732c1bb32918bbf2b76afc3a0df05))
+* **hub:** bump to v0.21.3 ([311e451](https://github.com/PrivateAIM/helm/commit/311e451e7bce6b9d36c145defbd3cf8c3aed5869))
+* **hub:** move hub v0.21.2 ([1cc1f7d](https://github.com/PrivateAIM/helm/commit/1cc1f7dba0bc084bfc37a73f0f309018fa2d4b7f))
+
 ## [1.4.2](https://github.com/PrivateAIM/helm/compare/flame-hub-1.4.1...flame-hub-1.4.2) (2026-12-01)
 
 

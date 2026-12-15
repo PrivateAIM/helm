@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.5.0](https://github.com/PrivateAIM/helm/compare/flame-node-1.4.2...flame-node-1.5.0) (2026-12-04)
+
+
+### Features
+
+* **hub:** bump hub to v0.21.3 ([006208c](https://github.com/PrivateAIM/helm/commit/006208c4771b14822778546610cbcd595bfa778f))
+
+
+### Bug Fixes
+
+* **node:** bump pod orchestrator to v1.5.2 ([848411c](https://github.com/PrivateAIM/helm/commit/848411c3dec916d150f1d52f9cb462d1d1a2e9c6))
+
 ## [1.4.2](https://github.com/PrivateAIM/helm/compare/flame-node-1.4.1...flame-node-1.4.2) (2026-12-01)
 
 
