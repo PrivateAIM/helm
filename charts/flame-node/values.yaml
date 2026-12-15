@@ -51,7 +51,7 @@ global:
   ## @param global.imageRegistry Registry (including the project) that mirrors the images of this chart, e.g. harbor.example.org/node-images
   ## When set, the images of the FLAME services, their init containers and the per-analysis containers started by the Pod Orchestrator are pulled
   ## from there.
-  ## busybox -> <registry>/library/busybox. The SeaweedFS sub-charts honour this value too. The other sub-charts (Kong, PostgreSQL, MongoDB,
+  ## busybox -> <registry>/library/busybox. The SeaweedFS sub-charts honour this value too. The other sub-charts (Kong, PostgreSQL,
   ## Victoria Logs, Vector, Blaze) have their own image settings; values_harbor.yaml sets all of them for the PrivateAIM Harbor.
   imageRegistry: ""
 
@@ -76,10 +76,10 @@ proxy:
   httpProxy:
   ## @param proxy.httpsProxy Full proxy URL. Ignored when existingSecret is set.
   httpsProxy:
-  ## @param proxy.noProxy List of domains to exclude from proxying, used by the UI and hub adapter
+  ## @param proxy.noProxy List of domains to exclude from proxying, used by the UI, hub adapter and message broker
   noProxy:
   ## @param proxy.existingSecret Name of an existing K8s Secret containing proxy credentials.
-  ## When set, all proxy env vars (HTTP_PROXY, HTTPS_PROXY, PROXY_URL) are sourced from this
+  ## When set, all proxy env vars (HTTP_PROXY, HTTPS_PROXY) are sourced from this
   ## secret via secretKeyRef instead of from proxy.httpProxy / proxy.httpsProxy above.
   ## The secret must contain:
   ##   httpProxy  - full proxy URL with credentials, e.g. http://user:pass@proxy.example.de:3128
@@ -113,13 +113,13 @@ hub:
     core: https://core.staging.privateaim.net
     ## @param hub.endpoints.auth Hub auth API endpoint
     auth: https://auth.staging.privateaim.net
-    ## @param hub.endpoints.messenger Hub messenger API endpoint. Overrides broker.HUB_BASE_URL if provided
+    ## @param hub.endpoints.messenger Hub messenger API endpoint
     messenger: https://messenger.staging.privateaim.net
     ## @param hub.endpoints.storage Hub storage API endpoint
     storage: https://storage.staging.privateaim.net
   ## Credentials used for retrieving a valid token from the hub using a robot account
   auth:
-    ## @param hub.auth.userRealm Realm in which the users for this node are registered
+    ## @param hub.auth.userRealm Realm (name) in which the users and the Hub client of this node are registered
     userRealm: "master"
     ## @param hub.auth.clientId Client ID for the node hub client
     clientId:
@@ -600,23 +600,23 @@ podOrchestrator:
     # - name: FOO
     #   value: bar
 
+## Node messenger (PrivateAIM/node, apps/server-messenger). It keeps the name of the Java message broker it replaces: the other
+## components find it through the "<release>-node-message-broker" Service and the "flame-message-broker" labels.
+##
+## UPGRADING from a chart version with the Java message broker:
+## - It cannot exchange messages with the Java broker: upgrade on the cutover date agreed with all sites, and restart the
+##   analyses that were running during the upgrade.
+## - A message is limited to about 48 KB.
+## - The pod needs a PersistentVolumeClaim (messageBroker.persistence).
+## - MongoDB is gone. Delete its PVC by hand: mongodb-volume-<release>-mongodb-0
+## - Remove "mongodb", "messageBroker.common", "messageBroker.broker" and "messageBroker.replicaCount" from your values, and check
+##   your own "messageBroker" overrides of image, env, probes and security contexts: they were written for the Java broker.
 messageBroker:
-  common:
-    timezone: Europe/Berlin
-  broker:
-    AUTH_JWKS_URL: ""
-    HUB_BASE_URL: https://core.dev.privateaim.net/
-    HUB_AUTH_BASE_URL: https://auth.dev.privateaim.net/
-    HUB_MESSENGER_BASE_URL: https://messenger.dev.privateaim.net/
-
-  # This will set the replicaset count more information can be found here: https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/
-  replicaCount: 1
-
   # This sets the container image more information can be found here: https://kubernetes.io/docs/concepts/containers/images/
   image:
-    repository: ghcr.io/privateaim/node-message-broker
+    repository: ghcr.io/privateaim/node
     # Overrides the image tag whose default is the chart appVersion.
-    tag: 1.0.2
+    tag: 0.1.0
     # This sets the pull policy for images.
     pullPolicy: IfNotPresent
 
@@ -633,11 +633,13 @@ messageBroker:
   podSecurityContext:
     seccompProfile:
       type: RuntimeDefault
-  # fsGroup: 2000
+    # Lets the non-root user write to the volume
+    fsGroup: 1000
 
   securityContext:
     runAsNonRoot: true
     runAsUser: 1000
+    runAsGroup: 1000
     privileged: false
     allowPrivilegeEscalation: false
     capabilities:
@@ -650,21 +652,37 @@ messageBroker:
     limits:
       memory: 512Mi
 
-  # This is to setup the liveness and readiness probes more information can be found here: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/
+  ## Volume for the SQLite file with the webhook subscriptions of the running analyses
+  persistence:
+    ## @param messageBroker.persistence.size Size of the PersistentVolumeClaim
+    size: 100Mi
+    ## @param messageBroker.persistence.storageClass StorageClass of the PersistentVolumeClaim. Empty uses the cluster default
+    storageClass: ""
+    ## @param messageBroker.persistence.existingClaim Existing PersistentVolumeClaim to use instead of creating one
+    existingClaim: ""
+
+  # This is to set up the liveness and readiness probes more information can be found here: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/
+  startupProbe:
+    httpGet:
+      path: /livez
+      port: http
+    failureThreshold: 30
+    periodSeconds: 2
+    timeoutSeconds: 3
   livenessProbe:
     httpGet:
-      path: /actuator/health
-      port: 8090
-    initialDelaySeconds: 90
+      path: /livez
+      port: http
+    failureThreshold: 3
     periodSeconds: 10
-    timeoutSeconds: 10
+    timeoutSeconds: 3
   readinessProbe:
     httpGet:
-      path: /actuator/health
-      port: 8090
-    initialDelaySeconds: 60
+      path: /readyz
+      port: http
+    failureThreshold: 3
     periodSeconds: 5
-    timeoutSeconds: 10
+    timeoutSeconds: 3
 
   # Additional environment variables on the output Deployment definition.
   env: []
@@ -1120,55 +1138,6 @@ seaweedfs:
       capabilities:
         drop: ["ALL"]
 
-mongodb:
-  ## Pull secrets and name override options
-  imagePullSecrets: []
-  nameOverride: ""
-  fullnameOverride: ""
-
-  podSecurityContext:
-    fsGroup: 999
-    supplementalGroups:
-      - 999
-    seccompProfile:
-      type: RuntimeDefault
-
-  ## Optional service account
-  serviceAccount:
-    # Specifies whether a service account should be created
-    create: false
-
-  ## Resource limits and requests
-  resources:
-    requests:
-      memory: 256Mi
-      cpu: 100m
-    limits:
-      memory: 1Gi
-
-  ## Use Kubernetes Deployment instead of StatefulSet when in Non-HA mode
-  useDeploymentWhenNonHA: false
-
-  settings:
-    ## The root username
-    rootUsername:
-    ## The root user password
-    rootPassword:
-
-  ## Optional user database which is created during first startup with user and password
-  userDatabase:
-    ## Name of the user database
-    name: messagebroker
-
-  storage:
-    ## Internal volume name and prefix of a created PVC
-    volumeName: "mongodb-volume"
-
-    ## Alternative set requestedSize to define a size for a dynamically created PVC
-    requestedSize: 500Mi
-
-    className:
-
 victorialogs:
   ## @param victorialogs.enabled Enable Victoria Logs for log collection and analysis in the Flame Node.
   ## This will deploy a Victoria Logs instance and a Vector agent configured to send logs to it.
@@ -1222,22 +1191,22 @@ victorialogs:
         internal_metrics:
           type: internal_metrics
       transforms:
-        pod_filter:
-          type: filter
-          inputs: [k8s]
-          condition: .kubernetes.pod_labels."app.kubernetes.io/name" != "mongodb"
         parser:
           type: remap
-          inputs: [pod_filter]
-          # log.level (nested since Spring Boot 3.5, flat before) for Spring (message broker) and "parsed.level" for Python components
+          inputs: [k8s]
+          # "parsed.level" for the Python components, which log JSON. The message broker logs text lines of the form "<level>: <message>"
           source: |
             parsed, err = parse_json(.message)
             if err == null {
               .log = parsed
-              .level = upcase(string(parsed.log.level) ?? string(parsed."log.level") ?? string(parsed.level) ?? "UNKNOWN")
+              .level = upcase(string(parsed.level) ?? "UNKNOWN")
             } else {
               .log = .message
               .level = "UNKNOWN"
+              if .kubernetes.pod_labels.component == "flame-message-broker" {
+                prefix, err = parse_regex(.message, r'^(?P<level>error|warn|info|debug): ')
+                if err == null { .level = upcase(string(prefix.level) ?? "UNKNOWN") }
+              }
             }
             if .level == "WARN" { .level = "WARNING" }
             del(.message)

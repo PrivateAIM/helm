@@ -11,8 +11,13 @@ metadata:
     app.kubernetes.io/version: {{ .Chart.AppVersion }}
     app.kubernetes.io/instance: {{ .Release.Name }}
 spec:
-  replicas: {{ .Values.messageBroker.replicaCount }}
+  # One replica only: the SQLite file has a single writer, and the volume is ReadWriteOnce.
+  replicas: 1
   revisionHistoryLimit: 3
+  strategy:
+    type: Recreate
+    # The API server set this default on existing Deployments and rejects it together with Recreate.
+    rollingUpdate: null
   selector:
     matchLabels:
       component: flame-message-broker
@@ -48,53 +53,69 @@ spec:
         - name: {{ .Release.Name }}-node-message-broker
           image: {{ include "flame-node.image" (list $ (printf "%s:%v" .Values.messageBroker.image.repository (.Values.messageBroker.image.tag | default "latest"))) | quote }}
           imagePullPolicy: {{ .Values.messageBroker.image.pullPolicy }}
+          args: ["messenger", "cli", "start"]
           securityContext:
             {{- toYaml .Values.messageBroker.securityContext | nindent 12 }}
           ports:
             - name: http
               containerPort: 8080
-            - name: actuator
-              containerPort: 8090
           env:
             - name: TZ
               value: {{ .Values.timezone | default "Europe/Berlin" }}
-            - name: AUTH_JWKS_URL
-              value: {{ required "A valid JWKS URL for Authup is required." (include "hub.auth.jwksEndpoint" .) }}
-            - name: HUB_AUTH_BASE_URL
-              value: {{ required "A valid HUB Auth base URL is required." .Values.hub.endpoints.auth | default "https://auth.privateaim.net/" | quote }}
-            - name: HUB_AUTH_CLIENT_ID
+            - name: NODE_ENV
+              value: "production"
+            - name: PORT
+              value: "8080"
+            - name: WRITABLE_DIRECTORY_PATH
+              value: "/data"
+            - name: AUTHUP_URL
+              value: {{ required "A valid HUB Auth base URL is required." .Values.hub.endpoints.auth | quote }}
+            - name: CORE_URL
+              value: {{ required "A valid HUB API base URL is required." .Values.hub.endpoints.core | quote }}
+            - name: HUB_URL
+              value: {{ required "A valid HUB Messenger base URL is required." .Values.hub.endpoints.messenger | quote }}
+            - name: REALM
+              value: {{ required "hub.auth.userRealm is required" .Values.hub.auth.userRealm | quote }}
+            - name: CLIENT_ID
               value: {{ required "A client ID for the Hub is required." .Values.hub.auth.clientId | quote }}
-            - name: HUB_AUTH_CLIENT_SECRET_FILE
-              value: "/opt/message-broker/auth/client_secret.txt"
-            - name: HUB_BASE_URL
-              value: {{ required "A valid HUB API base URL is required." .Values.hub.endpoints.core | default "https://api.privateaim.net/" | quote}}
-            - name: HUB_MESSENGER_BASE_URL
-              value: {{ required "A valid HUB Messenger base URL is required." .Values.hub.endpoints.messenger | default "https://messenger.privateaim.net/" | quote }}
-            - name: PERSISTENCE_DATABASE_NAME
-              value: "message-broker"
-            - name: PERSISTENCE_HOSTNAME
-              value: {{ .Release.Name }}-mongodb
-            - name: PERSISTENCE_PORT
-              value: "27017"
-            {{- if or .Values.proxy.httpProxy .Values.proxy.httpsProxy .Values.proxy.existingSecret }}
-            - name: PROXY_URL
+            - name: CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "hub.secretName" . }}
+                  key: clientSecret
+            - name: NODE_PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "hub.crypto.privateKeySecretName" . }}
+                  key: private_key.pem
+            {{- if or .Values.proxy.httpProxy .Values.proxy.existingSecret }}
+            - name: HTTP_PROXY
               {{- if .Values.proxy.existingSecret }}
               valueFrom:
                 secretKeyRef:
                   name: {{ .Values.proxy.existingSecret }}
                   key: httpProxy
               {{- else }}
-              value: {{ coalesce .Values.proxy.httpProxy .Values.proxy.httpsProxy | quote }}
+              value: {{ .Values.proxy.httpProxy | quote }}
               {{- end }}
-            - name: PROXY_WHITELIST
-              value: "^.*nginx-analysis.*$"
             {{- end }}
-            - name: SECURITY_NODE_PRIVATE_ECDH_KEY_FILE
-              value: "/opt/message-broker/crypto/private_key.pem"
-            - name: SERVER_PORT
-              value: "8080"
+            {{- if or .Values.proxy.httpsProxy .Values.proxy.existingSecret }}
+            - name: HTTPS_PROXY
+              {{- if .Values.proxy.existingSecret }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.proxy.existingSecret }}
+                  key: httpsProxy
+              {{- else }}
+              value: {{ .Values.proxy.httpsProxy | quote }}
+              {{- end }}
+            {{- end }}
+            {{- with .Values.proxy.noProxy }}
+            - name: NO_PROXY
+              value: {{ . | quote }}
+            {{- end }}
             {{- if $hasCerts }}
-            - name: SECURITY_ADDITIONAL_TRUSTED_CERTS_FILE
+            - name: NODE_EXTRA_CA_CERTS
               value: "/mnt/certs/certs.pem"
             {{- end }}
             {{- with .Values.messageBroker.env }}
@@ -102,6 +123,10 @@ spec:
             {{- end }}
           resources:
             {{- toYaml .Values.messageBroker.resources | nindent 12 }}
+          {{- with .Values.messageBroker.startupProbe }}
+          startupProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           {{- with .Values.messageBroker.readinessProbe }}
           readinessProbe:
             {{- toYaml . | nindent 12 }}
@@ -111,41 +136,26 @@ spec:
             {{- toYaml . | nindent 12 }}
           {{- end }}
           volumeMounts:
-            - mountPath: "/opt/message-broker/crypto/private_key.pem"
-              name: "crypto"
-              subPath: "private_key.pem"
-              readOnly: true
+            - mountPath: "/data"
+              name: data
             {{- if $hasCerts }}
             - mountPath: "/mnt/certs/certs.pem"
               name: additional-certs
               subPath: "certs.pem"
               readOnly: true
             {{- end }}
-            - mountPath: "/opt/message-broker/auth/client_secret.txt"
-              name: "auth"
-              subPath: "client_secret.txt"
-              readOnly: true
             {{- with .Values.messageBroker.volumeMounts }}
             {{- toYaml . | nindent 12 }}
             {{- end }}
       volumes:
-        - name: crypto
-          secret:
-            secretName: {{ include "hub.crypto.privateKeySecretName" . }}
-            items:
-              - key: "private_key.pem"
-                path: "private_key.pem"
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ .Values.messageBroker.persistence.existingClaim | default (printf "%s-node-message-broker" .Release.Name) }}
         {{- if $hasCerts }}
         - name: additional-certs
           configMap:
             name: {{ include "tls.configMapName" . }}
         {{- end }}
-        - name: auth
-          secret:
-            secretName: {{ include "hub.secretName" . }}
-            items:
-              - key: clientSecret
-                path: "client_secret.txt"
         {{- with .Values.messageBroker.volumes }}
         {{- toYaml . | nindent 8 }}
         {{- end }}

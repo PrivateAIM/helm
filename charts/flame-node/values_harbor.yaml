@@ -44,11 +44,6 @@ postgresql: &postgres
 
 kong-postgresql: *postgres
 
-mongodb:
-  image:
-    registry: *registry
-    repository: library/mongo
-
 victorialogs:
   vector:
     image:
