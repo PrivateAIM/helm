@@ -20,3 +20,6 @@ rules:
 - apiGroups: [""] # indicates the core API group
   resources: ["pods", "secrets", "services", "configmaps", "pods/log"]
   verbs: ["create", "delete", "get", "list"]
+- apiGroups: [""]
+  resources: ["pods"]
+  verbs: ["watch"]
