@@ -1,0 +1,19 @@
+# Dummy values for settings the chart requires, so CI can render it (.github/workflows/chart-ci.yaml).
+# Not usable for a real deployment.
+hub:
+  auth:
+    clientId: ci-client-id
+    clientSecret: ci-client-secret
+    userRealm: ci-realm
+  endpoints:
+    core: https://core.hub.example.org
+    auth: https://auth.hub.example.org
+    messenger: https://messenger.hub.example.org
+  crypto:
+    privateKey: |
+      -----BEGIN PRIVATE KEY-----
+      not-a-real-key
+      -----END PRIVATE KEY-----
+storageService:
+  s3:
+    bucket: ci-bucket
