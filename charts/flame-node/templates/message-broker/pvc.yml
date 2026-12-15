@@ -1,0 +1,22 @@
+{{- if not .Values.messageBroker.persistence.existingClaim }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .Release.Name }}-node-message-broker
+  labels:
+    component: flame-message-broker
+    app.kubernetes.io/name: flame-message-broker
+    app.kubernetes.io/component: server
+    app.kubernetes.io/part-of: flame-node
+    app.kubernetes.io/version: {{ .Chart.AppVersion }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+spec:
+  accessModes:
+    - ReadWriteOnce
+  {{- with .Values.messageBroker.persistence.storageClass }}
+  storageClassName: {{ . | quote }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .Values.messageBroker.persistence.size }}
+{{- end }}
