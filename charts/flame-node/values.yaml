@@ -616,7 +616,7 @@ messageBroker:
   image:
     repository: ghcr.io/privateaim/node
     # Overrides the image tag whose default is the chart appVersion.
-    tag: 0.1.0
+    tag: 0.1.1
     # This sets the pull policy for images.
     pullPolicy: IfNotPresent
 
