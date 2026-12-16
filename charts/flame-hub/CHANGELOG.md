@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.1](https://github.com/PrivateAIM/helm/compare/flame-hub-1.5.0...flame-hub-1.5.1) (2026-12-16)
+
+
+### Miscellaneous Chores
+
+* **flame-hub:** Synchronize global versions
+
 ## [1.5.0](https://github.com/PrivateAIM/helm/compare/flame-hub-1.4.2...flame-hub-1.5.0) (2026-12-04)
 
 

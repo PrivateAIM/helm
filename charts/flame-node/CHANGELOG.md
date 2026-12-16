@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.1](https://github.com/PrivateAIM/helm/compare/flame-node-1.5.0...flame-node-1.5.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **node:** allow the pod orchestrator to watch pods ([7a959b3](https://github.com/PrivateAIM/helm/commit/7a959b33026828f6d9167516343fb7764ac56cc4))
+
 ## [1.5.0](https://github.com/PrivateAIM/helm/compare/flame-node-1.4.2...flame-node-1.5.0) (2026-12-04)
 
 
