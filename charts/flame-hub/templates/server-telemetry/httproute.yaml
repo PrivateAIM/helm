@@ -1,5 +1,6 @@
 {{- if or .Values.global.flameHub.gatewayApi.enabled .Values.serverTelemetry.gatewayApi.enabled -}}
 {{- $hostname := .Values.serverTelemetry.gatewayApi.hostname | default .Values.global.flameHub.gatewayApi.hostname -}}
+{{- $headers := include "flameHub.gatewayApi.securityHeadersFilter" . -}}
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -20,6 +21,9 @@ spec:
                 path:
                   type: ReplacePrefixMatch
                   replacePrefixMatch: /
+          {{- with $headers }}
+            {{- . | nindent 12 }}
+          {{- end }}
           backendRefs:
             - name: {{ .Release.Name }}-grafana
               port: 80
@@ -27,13 +31,19 @@ spec:
             - path:
                 type: PathPrefix
                 value: {{ .Values.serverTelemetry.gatewayApi.path }}
-          {{- if ne .Values.serverTelemetry.gatewayApi.path "/" }}
+          {{- $rewrite := ne .Values.serverTelemetry.gatewayApi.path "/" }}
+          {{- if or $rewrite $headers }}
           filters:
+          {{- if $rewrite }}
             - type: URLRewrite
               urlRewrite:
                 path:
                   type: ReplacePrefixMatch
                   replacePrefixMatch: /
+          {{- end }}
+          {{- with $headers }}
+            {{- . | nindent 12 }}
+          {{- end }}
           {{- end }}
           backendRefs:
             - name: {{ .Release.Name }}-flame-hub-server-telemetry

@@ -52,6 +52,22 @@ global:
             # (NGINX Gateway Fabric does not support annotations.)
             nginxGatewayFabric:
                 snippets: false
+            # Browser security headers (ResponseHeaderModifier) on every HTTPRoute this chart
+            # renders; null disables. authup's route sets its own in authup.server.route.filters.
+            securityHeaders:
+                set:
+                    - name: Strict-Transport-Security
+                      value: "max-age=31536000"
+                    - name: X-Content-Type-Options
+                      value: "nosniff"
+                    - name: Referrer-Policy
+                      value: "strict-origin-when-cross-origin"
+                    - name: X-Frame-Options
+                      value: "DENY"
+                # `add` keeps a CSP the backend sends; `set` would replace it.
+                add:
+                    - name: Content-Security-Policy
+                      value: "frame-ancestors 'none'"
 
         # PostgreSQL service and secret, kept under global so subcharts (authup) can read
         # them: Helm shares only `global` into a subchart's values.
@@ -418,21 +434,30 @@ authup:
                 -   path:
                         type: "PathPrefix"
                         value: "/auth"
-            # Strips the /auth prefix before it reaches authup. With a dedicated
-            # authup hostname, set matches to "/" and drop this filter.
-            # NGINX Gateway Fabric users additionally append the SnippetsFilter this
-            # chart renders (see templates/authup/snippetsfilter-timeouts.yaml):
-            #   -   type: "ExtensionRef"
-            #       extensionRef:
-            #           group: "gateway.nginx.org"
-            #           kind: "SnippetsFilter"
-            #           name: '{{ .Release.Name }}-authup-ngf-snippets'
+            # The URLRewrite strips the /auth prefix; with a dedicated authup hostname,
+            # set matches to "/" and drop it. The ResponseHeaderModifier mirrors
+            # global.flameHub.gatewayApi.securityHeaders. NGINX Gateway Fabric proxy
+            # buffers come from templates/authup/proxysettingspolicy.yaml, not a filter.
             filters:
                 -   type: "URLRewrite"
                     urlRewrite:
                         path:
                             type: "ReplacePrefixMatch"
                             replacePrefixMatch: "/"
+                -   type: "ResponseHeaderModifier"
+                    responseHeaderModifier:
+                        set:
+                            -   name: "Strict-Transport-Security"
+                                value: "max-age=31536000"
+                            -   name: "X-Content-Type-Options"
+                                value: "nosniff"
+                            -   name: "Referrer-Policy"
+                                value: "strict-origin-when-cross-origin"
+                            -   name: "X-Frame-Options"
+                                value: "DENY"
+                        add:
+                            -   name: "Content-Security-Policy"
+                                value: "frame-ancestors 'none'"
     # The Hub ships its own UI; authup's bundled admin console is not deployed.
     adminConsole:
         enabled: false
