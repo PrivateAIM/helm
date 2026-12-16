@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.6.0](https://github.com/PrivateAIM/helm/compare/flame-hub-1.5.1...flame-hub-1.6.0) (2026-12-16)
+
+
+### Features
+
+* **flame-hub:** bump hub to 0.24.0 ([a189ee6](https://github.com/PrivateAIM/helm/commit/a189ee6515fb367b2d3508ecf14940beadfe273d))
+* **flame-hub:** bump hub to 0.24.1 ([96d68a7](https://github.com/PrivateAIM/helm/commit/96d68a7565a4b2aa0621455a283648fb5227e4b7))
+* **flame-hub:** track authup chart 0.5.9 (beta.79) ([24b8983](https://github.com/PrivateAIM/helm/commit/24b8983b95f6b348351e52d57b6f6e45d367b861))
+
 ## [1.5.1](https://github.com/PrivateAIM/helm/compare/flame-hub-1.5.0...flame-hub-1.5.1) (2026-12-16)
 
 

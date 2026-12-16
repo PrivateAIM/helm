@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.6.0](https://github.com/PrivateAIM/helm/compare/flame-node-1.5.1...flame-node-1.6.0) (2026-12-16)
+
+
+### Features
+
+* **ci:** add Chart CI workflow and required values for rendering ([#241](https://github.com/PrivateAIM/helm/issues/241)) ([f3dba68](https://github.com/PrivateAIM/helm/commit/f3dba68c7b5069e6586b873ec4269fc506a7049f))
+* **flame-node:** replace the Java message broker by server-messenger ([5c606c0](https://github.com/PrivateAIM/helm/commit/5c606c0d1751314430581aa91844a18ec4a04988))
+
+
+### Bug Fixes
+
+* **flame-node:** bump message broker to 0.1.1 ([5857569](https://github.com/PrivateAIM/helm/commit/58575696d0bd7759a6ca5066c6b8b1b377005f57))
+
 ## [1.5.1](https://github.com/PrivateAIM/helm/compare/flame-node-1.5.0...flame-node-1.5.1) (2026-12-16)
 
 
