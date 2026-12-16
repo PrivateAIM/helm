@@ -14,10 +14,13 @@ spec:
   # One replica only: the SQLite file has a single writer, and the volume is ReadWriteOnce.
   replicas: 1
   revisionHistoryLimit: 3
+  # Scales the old pod down before it starts the new one. Not Recreate: existing Deployments carry the
+  # defaulted rollingUpdate block, which a server-side apply (Flux, Helm 4) keeps and Recreate forbids.
   strategy:
-    type: Recreate
-    # The API server set this default on existing Deployments and rejects it together with Recreate.
-    rollingUpdate: null
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
   selector:
     matchLabels:
       component: flame-message-broker
