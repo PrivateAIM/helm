@@ -10,7 +10,7 @@ spec:
     targetRefs:
         - group: gateway.networking.k8s.io
           kind: HTTPRoute
-          name: {{ .Release.Name }}-authup-server
+          name: {{ include "authup.server.fullname" .Subcharts.authup }}
     buffering:
         bufferSize: 16k
         buffers:
