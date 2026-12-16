@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.6.0](https://github.com/PrivateAIM/helm/compare/root-1.5.1...root-1.6.0) (2026-12-16)
+
+
+### Features
+
+* **ci:** add Chart CI workflow and required values for rendering ([#241](https://github.com/PrivateAIM/helm/issues/241)) ([f3dba68](https://github.com/PrivateAIM/helm/commit/f3dba68c7b5069e6586b873ec4269fc506a7049f))
+* **flame-hub:** bump hub to 0.24.0 ([a189ee6](https://github.com/PrivateAIM/helm/commit/a189ee6515fb367b2d3508ecf14940beadfe273d))
+* **flame-hub:** bump hub to 0.24.1 ([96d68a7](https://github.com/PrivateAIM/helm/commit/96d68a7565a4b2aa0621455a283648fb5227e4b7))
+* **flame-hub:** track authup chart 0.5.9 (beta.79) ([24b8983](https://github.com/PrivateAIM/helm/commit/24b8983b95f6b348351e52d57b6f6e45d367b861))
+* **flame-node:** replace the Java message broker by server-messenger ([5c606c0](https://github.com/PrivateAIM/helm/commit/5c606c0d1751314430581aa91844a18ec4a04988))
+
+
+### Bug Fixes
+
+* **flame-node:** bump message broker to 0.1.1 ([5857569](https://github.com/PrivateAIM/helm/commit/58575696d0bd7759a6ca5066c6b8b1b377005f57))
+
 ## [1.5.1](https://github.com/PrivateAIM/helm/compare/root-1.5.0...root-1.5.1) (2026-12-16)
 
 
