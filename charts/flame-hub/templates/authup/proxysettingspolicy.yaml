@@ -16,5 +16,5 @@ spec:
         buffers:
             number: 4
             size: 16k
-        busyBuffersSize: 16k
+        busyBuffersSize: 32k
 {{- end }}
