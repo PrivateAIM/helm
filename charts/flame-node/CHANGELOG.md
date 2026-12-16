@@ -1,5 +1,53 @@
 # Changelog
 
+## [1.6.0](https://github.com/PrivateAIM/helm/compare/flame-node-1.5.1...flame-node-1.6.0) (2026-12-16)
+
+
+### Features
+
+* **ci:** add Chart CI workflow and required values for rendering ([#241](https://github.com/PrivateAIM/helm/issues/241)) ([f3dba68](https://github.com/PrivateAIM/helm/commit/f3dba68c7b5069e6586b873ec4269fc506a7049f))
+* **flame-node:** replace the Java message broker by server-messenger ([5c606c0](https://github.com/PrivateAIM/helm/commit/5c606c0d1751314430581aa91844a18ec4a04988))
+
+
+### Bug Fixes
+
+* **flame-node:** bump message broker to 0.1.1 ([5857569](https://github.com/PrivateAIM/helm/commit/58575696d0bd7759a6ca5066c6b8b1b377005f57))
+
+## [1.5.1](https://github.com/PrivateAIM/helm/compare/flame-node-1.5.0...flame-node-1.5.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **node:** allow the pod orchestrator to watch pods ([7a959b3](https://github.com/PrivateAIM/helm/commit/7a959b33026828f6d9167516343fb7764ac56cc4))
+
+## [1.5.0](https://github.com/PrivateAIM/helm/compare/flame-node-1.4.2...flame-node-1.5.0) (2026-12-04)
+
+
+### Features
+
+* **hub:** bump hub to v0.21.3 ([006208c](https://github.com/PrivateAIM/helm/commit/006208c4771b14822778546610cbcd595bfa778f))
+
+
+### Bug Fixes
+
+* **node:** bump pod orchestrator to v1.5.2 ([848411c](https://github.com/PrivateAIM/helm/commit/848411c3dec916d150f1d52f9cb462d1d1a2e9c6))
+
+## [1.4.2](https://github.com/PrivateAIM/helm/compare/flame-node-1.4.1...flame-node-1.4.2) (2026-12-01)
+
+
+### Bug Fixes
+
+* **mb:** bump message broker image ([83529e6](https://github.com/PrivateAIM/helm/commit/83529e6eb55911c6b0b25d415b70e58a1e95af7a))
+* **node:** bump node-storage-service to v1.3.0 ([b787759](https://github.com/PrivateAIM/helm/commit/b7877596e49780cffa7bc0fb042ec6a73b68c4b1))
+* **po:** update to patched nginx image ([2515b7b](https://github.com/PrivateAIM/helm/commit/2515b7b190b75219dcd1153d3b75d849856af82c))
+
+## [1.4.1](https://github.com/PrivateAIM/helm/compare/flame-node-1.4.0...flame-node-1.4.1) (2026-11-19)
+
+
+### Bug Fixes
+
+* **flame-node:** verify hub adapter tokens against Authup's global JWKS ([163f3ff](https://github.com/PrivateAIM/helm/commit/163f3ffe09fe3f0a31607e439a4b753c581001c5))
+
 ## [1.4.0](https://github.com/PrivateAIM/helm/compare/flame-node-1.3.0...flame-node-1.4.0) (2026-11-19)
 
 

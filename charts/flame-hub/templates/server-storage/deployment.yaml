@@ -17,6 +17,7 @@ spec:
                 appGroup: "{{ .Release.Name }}-flame-hub"
         spec:
             restartPolicy: Always
+            terminationGracePeriodSeconds: {{ include "flameHub.terminationGracePeriodSeconds" (dict "name" "serverStorage" "value" .Values.serverStorage.shutdownDelay) }}
             initContainers:
                 -   name: wait-for-db
                     image: busybox:1.38
@@ -92,11 +93,6 @@ spec:
                             value: "http://$(S3_ACCESS_KEY):$(S3_SECRET_KEY)@{{ include "flameHub.seaweedfs.s3Host" . }}:8333"
                         -   name: AUTHUP_URL
                             value: "http://{{ .Release.Name }}-authup-server:3000/"
-                        # Must match clientUI.cookiePrefix - see values.yaml. Namespaces
-                        # the authup cookie-fallback lookup apart from authup's own
-                        # hosted pages, the same way the UI's cookies are namespaced.
-                        -   name: COOKIE_PREFIX
-                            value: {{ .Values.clientUI.cookiePrefix | default "" | trim | quote }}
                         -   name: DB_TYPE
                             value: "postgres"
                         -   name: DB_HOST
@@ -122,6 +118,10 @@ spec:
                                     key: authup-client-secret
                         -   name: REALM
                             value: "master"
+                        -   name: SHUTDOWN_DELAY
+                            value: {{ include "flameHub.shutdownDelay" (dict "name" "serverStorage" "value" .Values.serverStorage.shutdownDelay) | quote }}
+                        -   name: TRUST_PROXY
+                            value: {{ .Values.trustProxy | toString | quote }}
                     resources:
                         requests:
                             memory: "512Mi"
@@ -129,19 +129,19 @@ spec:
                             memory: "2048Mi"
                     startupProbe:
                         httpGet:
-                            path: "/"
+                            path: "/livez"
                             port: 3000
                         periodSeconds: 5
                         failureThreshold: 60
                     readinessProbe:
                         httpGet:
-                            path: "/"
+                            path: "/readyz"
                             port: 3000
                         periodSeconds: 5
                         timeoutSeconds: 10
                     livenessProbe:
                         httpGet:
-                            path: "/"
+                            path: "/livez"
                             port: 3000
                         failureThreshold: 3
                         periodSeconds: 15

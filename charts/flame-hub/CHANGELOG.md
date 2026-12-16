@@ -1,5 +1,52 @@
 # Changelog
 
+## [1.6.0](https://github.com/PrivateAIM/helm/compare/flame-hub-1.5.1...flame-hub-1.6.0) (2026-12-16)
+
+
+### Features
+
+* **flame-hub:** bump hub to 0.24.0 ([a189ee6](https://github.com/PrivateAIM/helm/commit/a189ee6515fb367b2d3508ecf14940beadfe273d))
+* **flame-hub:** bump hub to 0.24.1 ([96d68a7](https://github.com/PrivateAIM/helm/commit/96d68a7565a4b2aa0621455a283648fb5227e4b7))
+* **flame-hub:** track authup chart 0.5.9 (beta.79) ([24b8983](https://github.com/PrivateAIM/helm/commit/24b8983b95f6b348351e52d57b6f6e45d367b861))
+
+## [1.5.1](https://github.com/PrivateAIM/helm/compare/flame-hub-1.5.0...flame-hub-1.5.1) (2026-12-16)
+
+
+### Miscellaneous Chores
+
+* **flame-hub:** Synchronize global versions
+
+## [1.5.0](https://github.com/PrivateAIM/helm/compare/flame-hub-1.4.2...flame-hub-1.5.0) (2026-12-04)
+
+
+### Features
+
+* **hub:** bump hub to v0.21.3 ([006208c](https://github.com/PrivateAIM/helm/commit/006208c4771b14822778546610cbcd595bfa778f))
+
+
+### Bug Fixes
+
+* **flame-hub:** bump hub to 0.21.0 and stop passing COOKIE_PREFIX to the backends ([#236](https://github.com/PrivateAIM/helm/issues/236)) ([8903282](https://github.com/PrivateAIM/helm/commit/890328207d7a5d71b2d418f687674095f1fe1408))
+* **flame-hub:** bump the hub image to 0.21.1 ([#237](https://github.com/PrivateAIM/helm/issues/237)) ([cd18462](https://github.com/PrivateAIM/helm/commit/cd18462ea31fc30fb37a60820f9a42eb730933f0))
+* **flame-hub:** give authup a refresh-token grace period ([3d1b896](https://github.com/PrivateAIM/helm/commit/3d1b896d64a732c1bb32918bbf2b76afc3a0df05))
+* **hub:** bump to v0.21.3 ([311e451](https://github.com/PrivateAIM/helm/commit/311e451e7bce6b9d36c145defbd3cf8c3aed5869))
+* **hub:** move hub v0.21.2 ([1cc1f7d](https://github.com/PrivateAIM/helm/commit/1cc1f7dba0bc084bfc37a73f0f309018fa2d4b7f))
+
+## [1.4.2](https://github.com/PrivateAIM/helm/compare/flame-hub-1.4.1...flame-hub-1.4.2) (2026-12-01)
+
+
+### Bug Fixes
+
+* **flame-hub:** keep Grafana and Seaweed PVCs on helm uninstall ([#234](https://github.com/PrivateAIM/helm/issues/234)) ([21265a6](https://github.com/PrivateAIM/helm/commit/21265a66cc3dd7d484bede82d89d3adc95a1f63a))
+* **flame-hub:** set pinned hub images to pullPolicy: IfNotPresent; pin images that were set to "latest" until now ([#233](https://github.com/PrivateAIM/helm/issues/233)) ([6ca74a7](https://github.com/PrivateAIM/helm/commit/6ca74a7e5fb1e025daf3b6d88beb3e55234e9106))
+
+## [1.4.1](https://github.com/PrivateAIM/helm/compare/flame-hub-1.4.0...flame-hub-1.4.1) (2026-11-19)
+
+
+### Miscellaneous Chores
+
+* **flame-hub:** Synchronize global versions
+
 ## [1.4.0](https://github.com/PrivateAIM/helm/compare/flame-hub-1.3.0...flame-hub-1.4.0) (2026-11-19)
 
 

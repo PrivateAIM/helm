@@ -101,7 +101,7 @@ spec:
             - name: KONG_PROXY_SERVICE_URL
               value: {{ printf "http://%s-kong-proxy.%s.svc.cluster.local:80" .Release.Name .Release.Namespace }}
             - name: MESSAGE_BROKER_URL
-              value: {{ printf "http://%s-node-message-broker.%s.svc.cluster.local:8090" .Release.Name .Release.Namespace }}
+              value: {{ printf "http://%s-node-message-broker.%s.svc.cluster.local:80" .Release.Name .Release.Namespace }}
             {{- if .Values.dataStore.enabled }}
             - name: S3_URL
               value: {{ printf "http://node-datastore-seaweedfs-all-in-one.%s.svc.cluster.local:8333" .Release.Namespace }}
