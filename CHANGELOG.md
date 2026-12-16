@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.1](https://github.com/PrivateAIM/helm/compare/root-1.6.0...root-1.6.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **flame-node:** let upgrades from the Java message broker succeed ([e4b4653](https://github.com/PrivateAIM/helm/commit/e4b46537170e65442c907398cb4448f904fb6692))
+
 ## [1.6.0](https://github.com/PrivateAIM/helm/compare/root-1.5.1...root-1.6.0) (2026-12-16)
 
 
