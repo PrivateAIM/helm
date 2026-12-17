@@ -9,6 +9,10 @@ metadata:
     app.kubernetes.io/instance: {{ .Release.Name }}
 spec:
   gatewayClassName: {{ .Values.expose.gateway.gatewayClassName }}
+  {{- with .Values.expose.gateway.infrastructure }}
+  infrastructure:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
   listeners:
   - protocol: HTTP
     port: 80

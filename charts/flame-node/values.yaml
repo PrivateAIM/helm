@@ -16,6 +16,10 @@ expose:
   gateway:
     ## @param expose.gateway.gatewayClassName GatewayClass name (only applies when expose.type is 'gateway' and external is false)
     gatewayClassName: nginx
+    ## @param expose.gateway.infrastructure Gateway spec.infrastructure (parametersRef, labels, annotations), rendered as-is into the chart-managed Gateway
+    ## (only applies when expose.type is 'gateway' and external is false). E.g. point parametersRef at an NGINX Gateway Fabric NginxProxy
+    ## ({group: gateway.nginx.org, kind: NginxProxy, name: ...}) to configure the Gateway's data plane.
+    infrastructure: {}
     ## @param expose.gateway.external When true, the chart does not create a Gateway resource and instead attaches HTTPRoutes to an existing external Gateway
     external: false
     ## @param expose.gateway.parentRef Reference to the external Gateway for HTTPRoutes (only used when external is true)
