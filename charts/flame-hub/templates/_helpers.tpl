@@ -286,6 +286,16 @@ Expects a dict with keys: name, hostname, tls (the global TLS config dict).
 {{- end -}}
 
 {{/*
+ResponseHeaderModifier filter (one list item) from global.flameHub.gatewayApi.securityHeaders; empty when unset.
+*/}}
+{{- define "flameHub.gatewayApi.securityHeadersFilter" -}}
+{{- with .Values.global.flameHub.gatewayApi.securityHeaders -}}
+- type: ResponseHeaderModifier
+  responseHeaderModifier: {{- toYaml . | nindent 4 }}
+{{- end -}}
+{{- end -}}
+
+{{/*
 Return the parentRefs list item for HTTPRoutes targeting the Hub Gateway.
 When global.flameHub.gatewayApi.gateway.external is true, references the user-supplied external Gateway;
 otherwise references the chart-managed Gateway.

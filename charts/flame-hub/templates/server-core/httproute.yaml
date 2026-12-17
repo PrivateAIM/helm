@@ -13,13 +13,20 @@ spec:
             - path:
                 type: PathPrefix
                 value: {{ .Values.serverCore.gatewayApi.path }}
-          {{- if ne .Values.serverCore.gatewayApi.path "/" }}
+          {{- $rewrite := ne .Values.serverCore.gatewayApi.path "/" }}
+          {{- $headers := include "flameHub.gatewayApi.securityHeadersFilter" . }}
+          {{- if or $rewrite $headers }}
           filters:
+          {{- if $rewrite }}
             - type: URLRewrite
               urlRewrite:
                 path:
                   type: ReplacePrefixMatch
                   replacePrefixMatch: /
+          {{- end }}
+          {{- with $headers }}
+            {{- . | nindent 12 }}
+          {{- end }}
           {{- end }}
           backendRefs:
             - name: {{ .Release.Name }}-flame-hub-server-core
