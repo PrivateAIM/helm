@@ -543,6 +543,15 @@ podOrchestrator:
     #   memory: 128Mi
 
   # This is to setup the liveness and readiness probes more information can be found here: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/
+  # The orchestrator only opens its port once it reached the Hub (up to 100 attempts, 1s apart), so give it 5 minutes
+  # before the liveness probe takes over.
+  startupProbe:
+    httpGet:
+      path: /po/healthz
+      port: 8000
+    periodSeconds: 5
+    failureThreshold: 60
+    timeoutSeconds: 5
   livenessProbe: &probe
     httpGet:
       path: /po/healthz
