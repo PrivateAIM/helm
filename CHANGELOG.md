@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.7.0](https://github.com/PrivateAIM/helm/compare/root-1.6.1...root-1.7.0) (2026-12-17)
+
+
+### Features
+
+* add Renovate configuration for automated dependency management ([#240](https://github.com/PrivateAIM/helm/issues/240)) ([1a8a1b6](https://github.com/PrivateAIM/helm/commit/1a8a1b626b07c718ef5e23772655374875c9065b))
+* **flame-hub:** bump hub to 0.24.2 ([765d4b0](https://github.com/PrivateAIM/helm/commit/765d4b05c604f3efccb0fb6b5df3eebb9c752c79))
+* **flame-hub:** bump hub to 0.24.3 and authup chart to 0.5.10 (beta.80) ([399f5a5](https://github.com/PrivateAIM/helm/commit/399f5a5e62c57a5b9e8892b73aa504dcbc20eb0f))
+* **flame-hub:** enable the authup admin console ([3df5d48](https://github.com/PrivateAIM/helm/commit/3df5d4823bf541a4a755a1e56c9d0a4c5ac62b95))
+* **flame-node:** bump node-storage-service to 1.5.0 ([5854b59](https://github.com/PrivateAIM/helm/commit/5854b5953b7764f800dbf3abd93bb789a4fd9f3a))
+* hub 0.24.2, node storage service 1.5.0 and authup admin console ([543fc56](https://github.com/PrivateAIM/helm/commit/543fc5665cd5cd8fe8ebd4322f933bf4373c74f9))
+* **hub:** gateway: move authup snippetsfilter to proxysettingspolicy… ([#249](https://github.com/PrivateAIM/helm/issues/249)) ([5f0ed45](https://github.com/PrivateAIM/helm/commit/5f0ed45c37c3b15aaa6a7e9c0b35d086dc155ea7))
+
+
+### Bug Fixes
+
+* **flame-hub:** disable RBAC and service account token for static Hub targets ([#243](https://github.com/PrivateAIM/helm/issues/243)) ([152746d](https://github.com/PrivateAIM/helm/commit/152746db3a301248a4924c276c638c7df45e4448))
+* **hub:** derive authup server name from the subchart's fullname helper ([8b78d62](https://github.com/PrivateAIM/helm/commit/8b78d627456f20fa305ff48c5d5161a54f4d3aba))
+
 ## [1.6.1](https://github.com/PrivateAIM/helm/compare/root-1.6.0...root-1.6.1) (2026-12-16)
 
 
