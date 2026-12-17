@@ -1,0 +1,46 @@
+{{- /* Upstream keep-alive for the Node.js backend Services of the chart's routes. They
+       close idle keep-alive connections after ~6s, NGINX keeps them for 60s: a request sent on
+       a pooled connection just as the backend's FIN arrives is lost. A 4s timeout makes NGINX
+       drop idle connections first. connections stays unset (NGINX's default pool size).
+       Harbor and Grafana are left out: harbor-core and Grafana are Go services and harbor-portal
+       is nginx (75s); none of them closes idle connections before NGINX does.
+       The conditions mirror the HTTPRoute templates: a new Node.js route needs its Service added here. */ -}}
+{{- if include "flameHub.ngf.enabled" . -}}
+{{- $global := .Values.global.flameHub.gatewayApi.enabled -}}
+{{- $r := .Release.Name -}}
+{{- $services := list -}}
+{{- if or $global .Values.clientUI.gatewayApi.enabled -}}
+{{- $services = append $services (printf "%s-flame-hub-client-ui" $r) -}}
+{{- end -}}
+{{- if or $global .Values.serverCore.gatewayApi.enabled -}}
+{{- $services = append $services (printf "%s-flame-hub-server-core" $r) -}}
+{{- end -}}
+{{- if or $global .Values.serverMessenger.gatewayApi.enabled -}}
+{{- $services = append $services (printf "%s-flame-hub-server-messenger" $r) -}}
+{{- end -}}
+{{- if or $global .Values.serverStorage.gatewayApi.enabled -}}
+{{- $services = append $services (printf "%s-flame-hub-server-storage" $r) -}}
+{{- end -}}
+{{- if or $global .Values.serverTelemetry.gatewayApi.enabled -}}
+{{- $services = append $services (printf "%s-flame-hub-server-telemetry" $r) -}}
+{{- end -}}
+{{- if include "flameHub.authup.routeEnabled" . -}}
+{{- $services = append $services (include "authup.server.fullname" .Subcharts.authup) -}}
+{{- end -}}
+{{- if $services -}}
+apiVersion: gateway.nginx.org/v1alpha1
+kind: UpstreamSettingsPolicy
+metadata:
+    name: {{ .Release.Name }}-flame-hub-upstream-keepalive
+    namespace: {{ .Release.Namespace }}
+spec:
+    keepAlive:
+        timeout: 4s
+    targetRefs:
+    {{- range $name := $services | sortAlpha }}
+        - group: ""
+          kind: Service
+          name: {{ $name }}
+    {{- end }}
+{{- end }}
+{{- end }}

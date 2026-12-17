@@ -50,8 +50,9 @@ global:
             # NGINX Gateway Fabric (NGF) extras (gateway.nginx.org objects). Leave both false
             # with other Gateway implementations.
             nginxGatewayFabric:
-                # Render the NGF policies (needs the NGF CRDs): the ProxySettingsPolicy
-                # with proxy buffers for the authup route.
+                # Render the NGF policies (needs the NGF CRDs): an UpstreamSettingsPolicy
+                # with a 4s keep-alive for the routes' backend Services, and the
+                # ProxySettingsPolicy with proxy buffers for the authup route.
                 enabled: false
                 # Render a Gateway SnippetsPolicy (large_client_header_buffers, empty Proxy
                 # header). Needs nginxGateway.snippets.enable in the NGF install.
