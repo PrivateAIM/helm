@@ -23,7 +23,9 @@ Set `global.flameHub.gatewayApi.enabled: true` along with required values or set
 ### Key Differences from Ingress
 
 - While `global.flameHub.gatewayApi.enabled` enables gatewayApi for all services, the per-service configuration (domain, path) is still done in each service's values section — authup being the exception, which is configured through `authup.server.route` in the upstream chart's own vocabulary.
-- If you are using NGF and have `nginxGatewayFabric.snippets` enabled in the `global.flameHub` section, the correct proxy parameters will be set. Otherwise, please use the annotations field to achieve the same configuration, or else the Hub will not be usable.
+- The Harbor and server-storage routes carry standard Gateway API timeouts (`request`/`backendRequest`: 900s and 300s).
+- With NGF, `global.flameHub.gatewayApi.nginxGatewayFabric.enabled` adds the NGF policies: an `UpstreamSettingsPolicy` (4s keep-alive) for the routes' backend Services except Harbor's and Grafana's, and `ProxySettingsPolicy`/`ClientSettingsPolicy` objects (proxy buffers, timeouts, unlimited body size) for authup, Harbor and server-storage. `nginxGatewayFabric.snippets` adds a Gateway `SnippetsPolicy` (`large_client_header_buffers`, empty `Proxy` header); it needs `nginxGateway.snippets.enable` in the NGF install and also turns on `enabled`.
+- With other implementations (Envoy Gateway, Traefik, …), add their own equivalents where needed, e.g. an Envoy Gateway `BackendTrafficPolicy`, or a Traefik `Middleware`/`ServersTransport`.
 - Every HTTPRoute gets browser security headers (HSTS, `X-Frame-Options`, CSP `frame-ancestors`, `X-Content-Type-Options`, `Referrer-Policy`) through a `ResponseHeaderModifier` filter: the chart's routes from `global.flameHub.gatewayApi.securityHeaders`, authup's route from its own entry in `authup.server.route.filters`. An override of that list must include the entry.
 - Unlike ingress-nginx, Gateway Controllers usually expose a LoadBalancer Service. If you want to expose your cluster directly, extra steps are necessary.
 

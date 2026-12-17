@@ -8,8 +8,10 @@ global:
       hostname: "hub.local"
       gateway:
         gatewayClassName: "nginx" # Must match your GatewayClass name
-      # enable snippets for timeout/body-size configuration (requires NGINX Gateway Fabric)
+      # NGINX Gateway Fabric: policies for keep-alive, buffers, timeouts and body size
       nginxGatewayFabric:
+        enabled: true
+        # Gateway SnippetsPolicy for large request headers (requires nginxGateway.snippets.enable in NGF)
         snippets: true
 
 auth:
