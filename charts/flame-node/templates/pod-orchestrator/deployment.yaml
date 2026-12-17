@@ -18,7 +18,7 @@ spec:
       app.kubernetes.io/component: orchestrator
       app.kubernetes.io/part-of: flame-node
       app.kubernetes.io/instance: {{ .Release.Name }}
-  replicas: {{ .Values.hubAdapter.replicaCount }}
+  replicas: {{ .Values.podOrchestrator.replicaCount }}
   template:
     metadata:
       annotations:
@@ -70,7 +70,7 @@ spec:
           #  - mountPath: /config/keys
           #    name: keys
           ports:
-            - containerPort: 8080
+            - containerPort: 8000
           env:
             - name: TZ
               value: {{ .Values.timezone | default "Europe/Berlin" }}
@@ -143,6 +143,10 @@ spec:
             {{- with .Values.podOrchestrator.extraEnv }}
             {{- toYaml . | nindent 12 }}
             {{- end }}
+          {{- with .Values.podOrchestrator.startupProbe }}
+          startupProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           {{- with .Values.podOrchestrator.livenessProbe }}
           livenessProbe:
             {{- toYaml . | nindent 12 }}
