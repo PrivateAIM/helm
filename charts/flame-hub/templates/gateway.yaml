@@ -47,6 +47,10 @@ metadata:
   {{- end }}
 spec:
   gatewayClassName: {{ $gwClass }}
+  {{- with .Values.global.flameHub.gatewayApi.gateway.infrastructure }}
+  infrastructure:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
   listeners:
     {{- range $l := $listeners }}
     {{- if $.Values.global.flameHub.gatewayApi.tls.enabled }}

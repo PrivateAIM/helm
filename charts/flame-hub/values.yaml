@@ -36,6 +36,10 @@ global:
             gateway:
                 ## @param global.flameHub.gatewayApi.gateway.gatewayClassName GatewayClass name (only applies when external is false)
                 gatewayClassName: ""
+                ## @param global.flameHub.gatewayApi.gateway.infrastructure Gateway spec.infrastructure (parametersRef, labels, annotations), rendered as-is into
+                ## the chart-managed Gateway (only applies when external is false). E.g. point parametersRef at an NGINX Gateway Fabric NginxProxy
+                ## ({group: gateway.nginx.org, kind: NginxProxy, name: ...}) to configure the Gateway's data plane.
+                infrastructure: {}
                 ## @param global.flameHub.gatewayApi.gateway.external When true, the chart does not create a Gateway resource and instead attaches HTTPRoutes to an existing external Gateway
                 external: false
                 ## @param global.flameHub.gatewayApi.gateway.parentRef Reference to the external Gateway for HTTPRoutes (only used when external is true)
