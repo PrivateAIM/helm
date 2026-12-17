@@ -382,8 +382,8 @@ authup:
         provisioning:
             enabled: true
             existingConfigMap: '{{ .Release.Name }}-authup-provisioning'
-        # Brand the consoles authup serves itself (auth/login + the account console
-        # at /console/account) with the FLAME Hub design, so leaving the Hub UI for a login
+        # Brand the consoles authup serves itself (auth/login + the account and
+        # admin consoles under /console) with the FLAME Hub design, so leaving the Hub UI for a login
         # or a profile change does not change appearance mid-flow. The theme content
         # is rendered by templates/authup/theme-configmap.yaml and mounted by the
         # authup subchart.
@@ -458,9 +458,11 @@ authup:
                         add:
                             -   name: "Content-Security-Policy"
                                 value: "frame-ancestors 'none'"
-    # The Hub ships its own UI; authup's bundled admin console is not deployed.
+    # authup's admin console, served by the authup server itself at
+    # <server.publicUrl>/console/admin (no extra workload or route). Set enabled: false
+    # to manage identities through the Hub UI only.
     adminConsole:
-        enabled: false
+        enabled: true
     # Dedicated background worker (on by default since authup chart 0.5.0 /
     # beta.68): it takes the scheduled sweeps off the server and reports their
     # health on worker.containerPorts.http, probed for readiness only. It runs no
