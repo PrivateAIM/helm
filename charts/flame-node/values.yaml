@@ -736,7 +736,7 @@ ui:
   image:
     repository: ghcr.io/privateaim/node-ui
     # Overrides the image tag whose default is the chart appVersion.
-    tag: 1.2.1
+    tag: 1.2.2
     # This sets the pull policy for images.
     pullPolicy: IfNotPresent
 
