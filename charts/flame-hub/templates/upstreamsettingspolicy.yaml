@@ -1,10 +1,6 @@
-{{- /* Upstream keep-alive for the Node.js backend Services of the chart's routes. They
-       close idle keep-alive connections after ~6s, NGINX keeps them for 60s: a request sent on
-       a pooled connection just as the backend's FIN arrives is lost. A 4s timeout makes NGINX
-       drop idle connections first. connections stays unset (NGINX's default pool size).
-       Harbor and Grafana are left out: harbor-core and Grafana are Go services and harbor-portal
-       is nginx (75s); none of them closes idle connections before NGINX does.
-       The conditions mirror the HTTPRoute templates: a new Node.js route needs its Service added here. */ -}}
+{{- /* Node.js backends close idle connections after ~6s, NGINX keeps them 60s; 4s avoids
+       requests lost on a closing connection. Harbor and Grafana close later than NGINX.
+       Keep the Service list in sync with the HTTPRoute templates. */ -}}
 {{- if include "flameHub.ngf.enabled" . -}}
 {{- $global := .Values.global.flameHub.gatewayApi.enabled -}}
 {{- $r := .Release.Name -}}

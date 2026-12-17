@@ -47,19 +47,13 @@ global:
                     ## @param global.flameHub.gatewayApi.gateway.parentRef.sectionName Listener name on the external Gateway to attach to (optional)
                     sectionName: ""
                 annotations: {}
-            # NGINX Gateway Fabric (NGF) extras (gateway.nginx.org objects). Leave both false
-            # with other Gateway implementations.
+            # NGINX Gateway Fabric only; leave false with other Gateway implementations.
             nginxGatewayFabric:
-                # Render the NGF policies (needs the NGF CRDs): an UpstreamSettingsPolicy
-                # with a 4s keep-alive for the routes' Node.js backend Services (not
-                # Harbor or Grafana), ProxySettingsPolicies (proxy buffers; Harbor and
-                # server-storage also timeouts) for the authup, Harbor and server-storage
-                # routes, and ClientSettingsPolicies lifting the body size limit for
-                # Harbor and server-storage.
+                # Keep-alive, proxy buffer, timeout and body size policies.
                 enabled: false
-                # Render a Gateway SnippetsPolicy (large_client_header_buffers, empty Proxy
-                # header). Needs nginxGateway.snippets.enable in the NGF install.
-                # true also turns on `enabled`.
+                # Gateway SnippetsPolicy for large request headers (no NGF policy covers
+                # large_client_header_buffers). Needs nginxGateway.snippets.enable in NGF.
+                # Implies enabled.
                 snippets: false
             # Browser security headers (ResponseHeaderModifier) on every HTTPRoute this chart
             # renders; null disables. authup's route sets its own in authup.server.route.filters.

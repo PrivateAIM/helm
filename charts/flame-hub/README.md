@@ -1,34 +1,20 @@
 # FLAME Hub Helm Chart
 The FLAME Hub Chart provides a default configuration in `values.yaml` but is meant to be installed with your own adjusted override values file, e.g. `values_local.yaml`.
-You can choose if you want to use the chart's harbor, or you external harbor instance.
-
+You can use the chart's Harbor or an external Harbor instance.
 
 ## Storage
 The chart will use whichever storage class is the default in your cluster, unless you specify otherwise in the values.
-
 
 ## Ingress
 See the `values.yaml` for ingress options. The default ingress configuration will use path-based routing for all services except Harbor (which requires its own hostname). You will have to provide an extra (sub)domain if you want to use the harbor component of this chart.
 The ingress resources provided generally only provide HTTP listeners. The `publicHttps` field in the values just specifies if public URLs will be constructed using the `https://` prefix.
 
 ## Gateway API
-This chart supports [Gateway API](https://gateway-api.sigs.k8s.io/) as an alternative to Ingress. It is designed for use with [F5 NGINX Gateway Fabric](https://docs.nginx.com/nginx-gateway-fabric/install/helm/#install-from-the-oci-registry) but may work with other Gateway controllers.
+[Gateway API](https://gateway-api.sigs.k8s.io/) is an alternative to Ingress, built for [NGINX Gateway Fabric](https://docs.nginx.com/nginx-gateway-fabric/) (NGF). Enable it for all services with `global.flameHub.gatewayApi.enabled`, or per service with `<service>.gatewayApi.enabled`; hostnames and paths stay in each service's section (authup: `authup.server.route`).
 
-See the [FLAME Hub Deployment Guide](https://github.com/PrivateAIM/hub-deployment) for instructions on installing NGINX Gateway Fabric and configuring Gateway API.
-
-### Enabling Gateway API
-
-Set `global.flameHub.gatewayApi.enabled: true` along with required values or set each service's `gatewayApi.enabled` field to `true`.
-
-### Key Differences from Ingress
-
-- While `global.flameHub.gatewayApi.enabled` enables gatewayApi for all services, the per-service configuration (domain, path) is still done in each service's values section — authup being the exception, which is configured through `authup.server.route` in the upstream chart's own vocabulary.
-- The Harbor and server-storage routes carry standard Gateway API timeouts (`request`/`backendRequest`: 900s and 300s).
-- With NGF, `global.flameHub.gatewayApi.nginxGatewayFabric.enabled` adds the NGF policies: an `UpstreamSettingsPolicy` (4s keep-alive) for the routes' backend Services except Harbor's and Grafana's, and `ProxySettingsPolicy`/`ClientSettingsPolicy` objects (proxy buffers, timeouts, unlimited body size) for authup, Harbor and server-storage. `nginxGatewayFabric.snippets` adds a Gateway `SnippetsPolicy` (`large_client_header_buffers`, empty `Proxy` header); it needs `nginxGateway.snippets.enable` in the NGF install and also turns on `enabled`.
-- With other implementations (Envoy Gateway, Traefik, …), add their own equivalents where needed, e.g. an Envoy Gateway `BackendTrafficPolicy`, or a Traefik `Middleware`/`ServersTransport`.
-- Every HTTPRoute gets browser security headers (HSTS, `X-Frame-Options`, CSP `frame-ancestors`, `X-Content-Type-Options`, `Referrer-Policy`) through a `ResponseHeaderModifier` filter: the chart's routes from `global.flameHub.gatewayApi.securityHeaders`, authup's route from its own entry in `authup.server.route.filters`. An override of that list must include the entry.
-- Unlike ingress-nginx, Gateway Controllers usually expose a LoadBalancer Service. If you want to expose your cluster directly, extra steps are necessary.
-
+- With NGF, set `global.flameHub.gatewayApi.nginxGatewayFabric.enabled` for the keep-alive, proxy buffer, timeout and body size policies, and keep `snippets` on for the request header buffers the session cookies need (requires `nginxGateway.snippets.enable` in NGF).
+- With other Gateway implementations, configure the equivalents yourself (upload size and timeouts for Harbor and server-storage, large request header buffers).
+- Every route gets browser security headers from `global.flameHub.gatewayApi.securityHeaders`.
 
 ## Credentials
 > 🔐 **By default** this chart generates random passwords on install.

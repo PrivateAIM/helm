@@ -8,11 +8,9 @@ global:
       hostname: "hub.local"
       gateway:
         gatewayClassName: "nginx" # Must match your GatewayClass name
-      # NGINX Gateway Fabric: policies for keep-alive, buffers, timeouts and body size
       nginxGatewayFabric:
         enabled: true
-        # Gateway SnippetsPolicy for large request headers (requires nginxGateway.snippets.enable in NGF)
-        snippets: true
+        snippets: true # requires nginxGateway.snippets.enable in NGF
 
 auth:
   # Specify a default FLAME admin password for local testing

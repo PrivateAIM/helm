@@ -194,9 +194,7 @@ subchart renders. Yields "true" or "", so it drops straight into an `if`.
 {{- end -}}
 
 {{/*
-Whether to render the NGINX Gateway Fabric policies (gateway.nginx.org CRDs).
-nginxGatewayFabric.snippets implies it, so releases that only set snippets keep their
-policies. Yields "true" or "".
+Whether to render the NGINX Gateway Fabric policies; nginxGatewayFabric.snippets implies it.
 */}}
 {{- define "flameHub.ngf.enabled" -}}
 {{- $ngf := .Values.global.flameHub.gatewayApi.nginxGatewayFabric -}}
