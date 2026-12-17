@@ -15,7 +15,8 @@ spec:
                 value: {{ .Values.serverStorage.gatewayApi.path }}
           {{- $rewrite := ne .Values.serverStorage.gatewayApi.path "/" }}
           {{- $ngfSnip := .Values.global.flameHub.gatewayApi.nginxGatewayFabric.snippets }}
-          {{- if or $rewrite $ngfSnip }}
+          {{- $headers := include "flameHub.gatewayApi.securityHeadersFilter" . }}
+          {{- if or $rewrite $ngfSnip $headers }}
           filters:
           {{- if $rewrite }}
             - type: URLRewrite
@@ -30,6 +31,9 @@ spec:
                 group: gateway.nginx.org
                 kind: SnippetsFilter
                 name: {{ .Release.Name }}-flame-hub-server-storage-ngf-snippets
+          {{- end }}
+          {{- with $headers }}
+            {{- . | nindent 12 }}
           {{- end }}
           {{- end }}
           {{- if not $ngfSnip }}
