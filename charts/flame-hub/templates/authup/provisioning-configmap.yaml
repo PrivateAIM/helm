@@ -4,7 +4,7 @@ kind: ConfigMap
 metadata:
   name: "{{ .Release.Name }}-authup-provisioning"
   labels:
-    app: "{{ .Release.Name }}-authup-server"
+    app: "{{ include "authup.server.fullname" .Subcharts.authup }}"
 data:
   flame.yaml: |
     # Authup provisioning — FLAME Hub bootstrap: permission taxonomy, global roles
