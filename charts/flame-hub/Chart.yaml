@@ -12,7 +12,7 @@ dependencies:
     version: 14.0.1
     repository: https://grafana-community.github.io/helm-charts
   - name: victoria-logs-cluster
-    version: 0.2.9
+    version: 0.2.14
     repository: https://victoriametrics.github.io/helm-charts/
   - name: prometheus
     version: 2.1.23
