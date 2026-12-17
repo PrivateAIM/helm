@@ -685,6 +685,13 @@ prometheus:
             type: ClusterIP
     server:
         replicaCount: 2
+        # Prometheus only scrapes the static Hub targets below and never calls the
+        # Kubernetes API. The subchart's default ClusterRole includes nodes/proxy,
+        # which lets the token exec into pods through the kubelet API, so create no
+        # RBAC and mount no token.
+        automountServiceAccountToken: false
+        rbac:
+            create: false
         service:
             type: ClusterIP
             ports:
