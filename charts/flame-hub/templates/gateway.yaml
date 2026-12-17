@@ -81,6 +81,5 @@ spec:
     - context: http
       value: |
         large_client_header_buffers 8 32k;
-        proxy_set_header Proxy "";
 {{- end }}
 {{- end }}

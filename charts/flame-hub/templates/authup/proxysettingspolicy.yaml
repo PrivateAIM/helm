@@ -1,6 +1,6 @@
 {{- /* Larger proxy buffers for authup's large response headers. The policy attaches to the
        subchart's route by name, so the route needs no filter for it. */ -}}
-{{- if and .Values.global.flameHub.gatewayApi.nginxGatewayFabric.snippets (include "flameHub.authup.routeEnabled" .) -}}
+{{- if and (include "flameHub.ngf.enabled" .) (include "flameHub.authup.routeEnabled" .) -}}
 apiVersion: gateway.nginx.org/v1alpha1
 kind: ProxySettingsPolicy
 metadata:

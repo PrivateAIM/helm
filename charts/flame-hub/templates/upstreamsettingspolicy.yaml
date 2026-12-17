@@ -1,0 +1,42 @@
+{{- /* Node.js backends close idle connections after ~6s, NGINX keeps them 60s; 4s avoids
+       requests lost on a closing connection. Harbor and Grafana close later than NGINX.
+       Keep the Service list in sync with the HTTPRoute templates. */ -}}
+{{- if include "flameHub.ngf.enabled" . -}}
+{{- $global := .Values.global.flameHub.gatewayApi.enabled -}}
+{{- $r := .Release.Name -}}
+{{- $services := list -}}
+{{- if or $global .Values.clientUI.gatewayApi.enabled -}}
+{{- $services = append $services (printf "%s-flame-hub-client-ui" $r) -}}
+{{- end -}}
+{{- if or $global .Values.serverCore.gatewayApi.enabled -}}
+{{- $services = append $services (printf "%s-flame-hub-server-core" $r) -}}
+{{- end -}}
+{{- if or $global .Values.serverMessenger.gatewayApi.enabled -}}
+{{- $services = append $services (printf "%s-flame-hub-server-messenger" $r) -}}
+{{- end -}}
+{{- if or $global .Values.serverStorage.gatewayApi.enabled -}}
+{{- $services = append $services (printf "%s-flame-hub-server-storage" $r) -}}
+{{- end -}}
+{{- if or $global .Values.serverTelemetry.gatewayApi.enabled -}}
+{{- $services = append $services (printf "%s-flame-hub-server-telemetry" $r) -}}
+{{- end -}}
+{{- if include "flameHub.authup.routeEnabled" . -}}
+{{- $services = append $services (include "authup.server.fullname" .Subcharts.authup) -}}
+{{- end -}}
+{{- if $services -}}
+apiVersion: gateway.nginx.org/v1alpha1
+kind: UpstreamSettingsPolicy
+metadata:
+    name: {{ .Release.Name }}-flame-hub-upstream-keepalive
+    namespace: {{ .Release.Namespace }}
+spec:
+    keepAlive:
+        timeout: 4s
+    targetRefs:
+    {{- range $name := $services | sortAlpha }}
+        - group: ""
+          kind: Service
+          name: {{ $name }}
+    {{- end }}
+{{- end }}
+{{- end }}

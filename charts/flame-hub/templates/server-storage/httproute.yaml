@@ -1,8 +1,9 @@
 {{- if or .Values.global.flameHub.gatewayApi.enabled .Values.serverStorage.gatewayApi.enabled -}}
+{{- $route := printf "%s-flame-hub-server-storage" .Release.Name -}}
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
-    name: {{ .Release.Name }}-flame-hub-server-storage
+    name: {{ $route }}
 spec:
     parentRefs:
 {{- include "flame-hub.gateway.parentRefs" . | nindent 8 }}
@@ -14,9 +15,8 @@ spec:
                 type: PathPrefix
                 value: {{ .Values.serverStorage.gatewayApi.path }}
           {{- $rewrite := ne .Values.serverStorage.gatewayApi.path "/" }}
-          {{- $ngfSnip := .Values.global.flameHub.gatewayApi.nginxGatewayFabric.snippets }}
           {{- $headers := include "flameHub.gatewayApi.securityHeadersFilter" . }}
-          {{- if or $rewrite $ngfSnip $headers }}
+          {{- if or $rewrite $headers }}
           filters:
           {{- if $rewrite }}
             - type: URLRewrite
@@ -25,23 +25,51 @@ spec:
                   type: ReplacePrefixMatch
                   replacePrefixMatch: /
           {{- end }}
-          {{- if $ngfSnip }}
-            - type: ExtensionRef
-              extensionRef:
-                group: gateway.nginx.org
-                kind: SnippetsFilter
-                name: {{ .Release.Name }}-flame-hub-server-storage-ngf-snippets
-          {{- end }}
           {{- with $headers }}
             {{- . | nindent 12 }}
           {{- end }}
           {{- end }}
-          {{- if not $ngfSnip }}
           timeouts:
               request: 300s
               backendRequest: 300s
-          {{- end }}
           backendRefs:
             - name: {{ .Release.Name }}-flame-hub-server-storage
               port: 3000
+{{- if include "flameHub.ngf.enabled" . }}
+---
+{{- /* NGF: upload timeouts and proxy buffers. busyBuffersSize must exceed bufferSize. */}}
+apiVersion: gateway.nginx.org/v1alpha1
+kind: ProxySettingsPolicy
+metadata:
+    name: {{ $route }}-proxy-settings
+    namespace: {{ .Release.Namespace }}
+spec:
+    targetRefs:
+        - group: gateway.networking.k8s.io
+          kind: HTTPRoute
+          name: {{ $route }}
+    timeout:
+        send: 300s
+        read: 300s
+    buffering:
+        bufferSize: 16k
+        buffers:
+            number: 4
+            size: 16k
+        busyBuffersSize: 32k
+---
+{{- /* NGF: no request body size limit (nginx defaults to 1m). */}}
+apiVersion: gateway.nginx.org/v1alpha1
+kind: ClientSettingsPolicy
+metadata:
+    name: {{ $route }}-client-settings
+    namespace: {{ .Release.Namespace }}
+spec:
+    targetRef:
+        group: gateway.networking.k8s.io
+        kind: HTTPRoute
+        name: {{ $route }}
+    body:
+        maxSize: "0"
+{{- end }}
 {{- end }}
