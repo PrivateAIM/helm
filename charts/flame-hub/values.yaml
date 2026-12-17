@@ -702,6 +702,7 @@ prometheus:
             #repository: "tada5hi/prometheus"
             repository: "bitnamilegacy/prometheus"
             tag: "3.5.0-debian-12-r3"
+        # override the authup-server target when authup.fullnameOverride is set or the release name contains "authup".
         configuration: |
             scrape_configs:
               - job_name: flame-hub-server-core
