@@ -184,12 +184,22 @@ authup.server.route.enabled, resolved the way the authup subchart resolves it.
 The value is a tpl string (it defaults to global.flameHub.gatewayApi.enabled), so a plain
 `if` would read a rendered "false" as a non-empty, and therefore truthy, string. Going
 through the subchart's own strict helper keeps what this chart renders around the route -
-the Gateway listener and the NGF SnippetsFilter - in agreement with the HTTPRoute the
+the Gateway listener and the NGF policies - in agreement with the HTTPRoute the
 subchart renders. Yields "true" or "", so it drops straight into an `if`.
 */}}
 {{- define "flameHub.authup.routeEnabled" -}}
 {{- if .Values.authup.server.enabled -}}
 {{- include "authup.flag" (dict "value" .Values.authup.server.route.enabled "context" . "key" "authup.server.route.enabled") -}}
+{{- end -}}
+{{- end -}}
+
+{{/*
+Whether to render the NGINX Gateway Fabric policies; nginxGatewayFabric.snippets implies it.
+*/}}
+{{- define "flameHub.ngf.enabled" -}}
+{{- $ngf := .Values.global.flameHub.gatewayApi.nginxGatewayFabric -}}
+{{- if or $ngf.enabled $ngf.snippets -}}
+true
 {{- end -}}
 {{- end -}}
 

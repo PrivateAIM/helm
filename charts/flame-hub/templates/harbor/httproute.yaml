@@ -1,12 +1,12 @@
 {{/* Harbor route is independent since it always needs its own hostname. */}}
 {{- if and .Values.harbor.enabled (not .Values.externalHarbor.enabled) -}}
 {{- if or .Values.global.flameHub.gatewayApi.enabled .Values.harbor.gatewayApi.enabled -}}
-{{- $ngfSnip := .Values.global.flameHub.gatewayApi.nginxGatewayFabric.snippets -}}
+{{- $route := printf "%s-harbor" .Release.Name -}}
 {{- $headers := include "flameHub.gatewayApi.securityHeadersFilter" . -}}
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
-    name: {{ .Release.Name }}-harbor
+    name: {{ $route }}
 spec:
     parentRefs:
 {{- include "flame-hub.gateway.parentRefs" . | nindent 8 }}
@@ -29,24 +29,13 @@ spec:
             - path:
                 type: PathPrefix
                 value: /c/
-          {{- if or $ngfSnip $headers }}
-          filters:
-          {{- if $ngfSnip }}
-            - type: ExtensionRef
-              extensionRef:
-                group: gateway.nginx.org
-                kind: SnippetsFilter
-                name: {{ .Release.Name }}-harbor-ngf-snippets
-          {{- end }}
           {{- with $headers }}
+          filters:
             {{- . | nindent 12 }}
           {{- end }}
-          {{- end }}
-          {{- if not .Values.global.flameHub.gatewayApi.nginxGatewayFabric.snippets }}
           timeouts:
               request: 900s
               backendRequest: 900s
-          {{- end }}
           backendRefs:
             - name: {{ .Release.Name }}-harbor-core
               port: 80
@@ -54,26 +43,52 @@ spec:
             - path:
                 type: PathPrefix
                 value: /
-          {{- if or $ngfSnip $headers }}
-          filters:
-          {{- if $ngfSnip }}
-            - type: ExtensionRef
-              extensionRef:
-                group: gateway.nginx.org
-                kind: SnippetsFilter
-                name: {{ .Release.Name }}-harbor-ngf-snippets
-          {{- end }}
           {{- with $headers }}
+          filters:
             {{- . | nindent 12 }}
           {{- end }}
-          {{- end }}
-          {{- if not .Values.global.flameHub.gatewayApi.nginxGatewayFabric.snippets }}
           timeouts:
               request: 900s
               backendRequest: 900s
-          {{- end }}
           backendRefs:
             - name: {{ .Release.Name }}-harbor-portal
               port: 80
+{{- if include "flameHub.ngf.enabled" . }}
+---
+{{- /* NGF: image push/pull timeouts and proxy buffers. busyBuffersSize must exceed bufferSize. */}}
+apiVersion: gateway.nginx.org/v1alpha1
+kind: ProxySettingsPolicy
+metadata:
+    name: {{ $route }}-proxy-settings
+    namespace: {{ .Release.Namespace }}
+spec:
+    targetRefs:
+        - group: gateway.networking.k8s.io
+          kind: HTTPRoute
+          name: {{ $route }}
+    timeout:
+        send: 900s
+        read: 900s
+    buffering:
+        bufferSize: 16k
+        buffers:
+            number: 4
+            size: 16k
+        busyBuffersSize: 32k
+---
+{{- /* NGF: no request body size limit (nginx defaults to 1m). */}}
+apiVersion: gateway.nginx.org/v1alpha1
+kind: ClientSettingsPolicy
+metadata:
+    name: {{ $route }}-client-settings
+    namespace: {{ .Release.Namespace }}
+spec:
+    targetRef:
+        group: gateway.networking.k8s.io
+        kind: HTTPRoute
+        name: {{ $route }}
+    body:
+        maxSize: "0"
+{{- end }}
 {{- end }}
 {{- end }}

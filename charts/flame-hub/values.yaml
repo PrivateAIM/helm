@@ -51,10 +51,13 @@ global:
                     ## @param global.flameHub.gatewayApi.gateway.parentRef.sectionName Listener name on the external Gateway to attach to (optional)
                     sectionName: ""
                 annotations: {}
-            # Set to true to use SnippetsFilter-based proxy timeouts (see harbor/server-storage httproutes).
-            # Requires snippets to be enabled in your NGINX Gateway Fabric install.
-            # (NGINX Gateway Fabric does not support annotations.)
+            # NGINX Gateway Fabric only; leave false with other Gateway implementations.
             nginxGatewayFabric:
+                # Keep-alive, proxy buffer, timeout and body size policies.
+                enabled: false
+                # Gateway SnippetsPolicy for large request headers (no NGF policy covers
+                # large_client_header_buffers). Needs nginxGateway.snippets.enable in NGF.
+                # Implies enabled.
                 snippets: false
             # Browser security headers (ResponseHeaderModifier) on every HTTPRoute this chart
             # renders; null disables. authup's route sets its own in authup.server.route.filters.
