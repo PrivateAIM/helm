@@ -4,6 +4,8 @@
 #
 # The Harbor project mirrors the images under their upstream path (ghcr.io/privateaim/node-ui -> node-images/privateaim/node-ui,
 # busybox -> node-images/library/busybox). For another mirror with the same layout, replace the registry everywhere in this file.
+# A FLAME Hub fills such a project itself with nodeImageSync.enabled (flame-hub chart), from the image list each released
+# flame-node chart carries (Chart.yaml annotation artifacthub.io/images).
 
 global:
   # FLAME services, their init containers, the per-analysis containers of the Pod Orchestrator, and SeaweedFS
