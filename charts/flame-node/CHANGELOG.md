@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.7.0](https://github.com/PrivateAIM/helm/compare/flame-node-1.6.1...flame-node-1.7.0) (2026-12-17)
+
+
+### Features
+
+* **flame-node:** bump node-storage-service to 1.5.0 ([5854b59](https://github.com/PrivateAIM/helm/commit/5854b5953b7764f800dbf3abd93bb789a4fd9f3a))
+* hub 0.24.2, node storage service 1.5.0 and authup admin console ([543fc56](https://github.com/PrivateAIM/helm/commit/543fc5665cd5cd8fe8ebd4322f933bf4373c74f9))
+
+## [1.6.1](https://github.com/PrivateAIM/helm/compare/flame-node-1.6.0...flame-node-1.6.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **flame-node:** let upgrades from the Java message broker succeed ([e4b4653](https://github.com/PrivateAIM/helm/commit/e4b46537170e65442c907398cb4448f904fb6692))
+
 ## [1.6.0](https://github.com/PrivateAIM/helm/compare/flame-node-1.5.1...flame-node-1.6.0) (2026-12-16)
 
 

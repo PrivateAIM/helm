@@ -55,7 +55,7 @@ spec:
                     pathType: "ImplementationSpecific"
                     backend:
                         service:
-                            name: {{ .Release.Name }}-authup-server
+                            name: {{ include "authup.server.fullname" .Subcharts.authup }}
                             port:
                                 number: 3000
                   - path: /()(.*)

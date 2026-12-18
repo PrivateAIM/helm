@@ -52,6 +52,22 @@ global:
             # (NGINX Gateway Fabric does not support annotations.)
             nginxGatewayFabric:
                 snippets: false
+            # Browser security headers (ResponseHeaderModifier) on every HTTPRoute this chart
+            # renders; null disables. authup's route sets its own in authup.server.route.filters.
+            securityHeaders:
+                set:
+                    - name: Strict-Transport-Security
+                      value: "max-age=31536000"
+                    - name: X-Content-Type-Options
+                      value: "nosniff"
+                    - name: Referrer-Policy
+                      value: "strict-origin-when-cross-origin"
+                    - name: X-Frame-Options
+                      value: "DENY"
+                # `add` keeps a CSP the backend sends; `set` would replace it.
+                add:
+                    - name: Content-Security-Policy
+                      value: "frame-ancestors 'none'"
 
         # PostgreSQL service and secret, kept under global so subcharts (authup) can read
         # them: Helm shares only `global` into a subchart's values.
@@ -79,7 +95,7 @@ global:
 image:
     registry: ghcr.io
     repository: privateaim/hub
-    tag: 0.24.1
+    tag: 0.24.3
     pullPolicy: IfNotPresent
 
 # TRUST_PROXY of serverCore, serverStorage, serverTelemetry and serverMessenger: which
@@ -263,7 +279,7 @@ auth:
 # chart's own server.ingress / server.route rather than Hub-specific keys.
 # The image is no longer pinned here: the chart's appVersion tracks the authup
 # release, so bumping authup means bumping the dependency version in Chart.yaml.
-# Chart 0.5.9 ships authup 1.0.0-beta.79. Hub image >= 0.24.0 requires >= beta.78 (the
+# Chart 0.5.10 ships authup 1.0.0-beta.80. Hub image >= 0.24.0 requires >= beta.78 (the
 # UI reads the status document at /.well-known/authup-configuration and the components
 # split out of client-web-kit). Hub image >= 0.20.0 requires >= beta.75: the
 # analysis file pages exchange the login token for a storage capability token, which
@@ -366,8 +382,8 @@ authup:
         provisioning:
             enabled: true
             existingConfigMap: '{{ .Release.Name }}-authup-provisioning'
-        # Brand the consoles authup serves itself (auth/login + the account console
-        # at /console/account) with the FLAME Hub design, so leaving the Hub UI for a login
+        # Brand the consoles authup serves itself (auth/login + the account and
+        # admin consoles under /console) with the FLAME Hub design, so leaving the Hub UI for a login
         # or a profile change does not change appearance mid-flow. The theme content
         # is rendered by templates/authup/theme-configmap.yaml and mounted by the
         # authup subchart.
@@ -418,24 +434,35 @@ authup:
                 -   path:
                         type: "PathPrefix"
                         value: "/auth"
-            # Strips the /auth prefix before it reaches authup. With a dedicated
-            # authup hostname, set matches to "/" and drop this filter.
-            # NGINX Gateway Fabric users additionally append the SnippetsFilter this
-            # chart renders (see templates/authup/snippetsfilter-timeouts.yaml):
-            #   -   type: "ExtensionRef"
-            #       extensionRef:
-            #           group: "gateway.nginx.org"
-            #           kind: "SnippetsFilter"
-            #           name: '{{ .Release.Name }}-authup-ngf-snippets'
+            # The URLRewrite strips the /auth prefix; with a dedicated authup hostname,
+            # set matches to "/" and drop it. The ResponseHeaderModifier mirrors
+            # global.flameHub.gatewayApi.securityHeaders. NGINX Gateway Fabric proxy
+            # buffers come from templates/authup/proxysettingspolicy.yaml, not a filter.
             filters:
                 -   type: "URLRewrite"
                     urlRewrite:
                         path:
                             type: "ReplacePrefixMatch"
                             replacePrefixMatch: "/"
-    # The Hub ships its own UI; authup's bundled admin console is not deployed.
+                -   type: "ResponseHeaderModifier"
+                    responseHeaderModifier:
+                        set:
+                            -   name: "Strict-Transport-Security"
+                                value: "max-age=31536000"
+                            -   name: "X-Content-Type-Options"
+                                value: "nosniff"
+                            -   name: "Referrer-Policy"
+                                value: "strict-origin-when-cross-origin"
+                            -   name: "X-Frame-Options"
+                                value: "DENY"
+                        add:
+                            -   name: "Content-Security-Policy"
+                                value: "frame-ancestors 'none'"
+    # authup's admin console, served by the authup server itself at
+    # <server.publicUrl>/console/admin (no extra workload or route). Set enabled: false
+    # to manage identities through the Hub UI only.
     adminConsole:
-        enabled: false
+        enabled: true
     # Dedicated background worker (on by default since authup chart 0.5.0 /
     # beta.68): it takes the scheduled sweeps off the server and reports their
     # health on worker.containerPorts.http, probed for readiness only. It runs no
@@ -660,6 +687,13 @@ prometheus:
             type: ClusterIP
     server:
         replicaCount: 2
+        # Prometheus only scrapes the static Hub targets below and never calls the
+        # Kubernetes API. The subchart's default ClusterRole includes nodes/proxy,
+        # which lets the token exec into pods through the kubelet API, so create no
+        # RBAC and mount no token.
+        automountServiceAccountToken: false
+        rbac:
+            create: false
         service:
             type: ClusterIP
             ports:
@@ -668,6 +702,7 @@ prometheus:
             #repository: "tada5hi/prometheus"
             repository: "bitnamilegacy/prometheus"
             tag: "3.5.0-debian-12-r3"
+        # override the authup-server target when authup.fullnameOverride is set or the release name contains "authup".
         configuration: |
             scrape_configs:
               - job_name: flame-hub-server-core
