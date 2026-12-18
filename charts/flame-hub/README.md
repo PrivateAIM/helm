@@ -49,6 +49,14 @@ kubectl get secret flame-hub-auth -o jsonpath='{.data.authup-admin-password}' | 
 
 > **Note:** The chart-managed Secrets carry `helm.sh/resource-policy: keep`, so they are not removed on `helm uninstall` — the same lifecycle as the retained PVCs.
 
+## Mirroring the Node images
+
+FLAME Nodes often cannot reach the internet, but they can reach the Hub's Harbor. With `nodeImageSync.enabled`, [hub-seeder](https://github.com/PrivateAIM/hub-seeder) `sync-node-images` runs after every install and upgrade of this chart (a Helm `post-install,post-upgrade` hook Job): it keeps the Harbor project `node-images` filled with every image a released `flame-node` chart lists (`artifacthub.io/images`, written by this repository's release workflow), plus the chart itself, via one pull replication policy per upstream repository. A Node then installs with the Node chart's `values_harbor.yaml` (adjust the registry host to your Harbor). See the hub-seeder README for details.
+
+A failed sync does not fail the release: the Job logs the errors, ends with an `ERROR: node image sync FAILED` line and exits 0. Check it after an upgrade; the Job stays until the next upgrade. Node charts released between two Hub upgrades are mirrored by the next Hub upgrade; to sync earlier, force an upgrade.
+
+Start with `nodeImageSync.dryRun: true`.
+
 ## Running Multiple Releases in the Same Namespace
 
 Most resources are release-scoped (prefixed with the release name), so several installs can normally coexist in one namespace. **However, some subcharts cannot template values, so we need to provide them with hardcoded ones.** For example, the goharbor chart cannot template its Postgres service name and secret name. The FLAME-Hub comes with working defaults, but running multiple instances in one namespace requires action.
