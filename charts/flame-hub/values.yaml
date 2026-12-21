@@ -102,7 +102,7 @@ global:
 image:
     registry: ghcr.io
     repository: privateaim/hub
-    tag: 0.24.3
+    tag: 0.27.0
     pullPolicy: IfNotPresent
 
 # TRUST_PROXY of serverCore, serverStorage, serverTelemetry and serverMessenger: which
@@ -286,7 +286,7 @@ auth:
 # chart's own server.ingress / server.route rather than Hub-specific keys.
 # The image is no longer pinned here: the chart's appVersion tracks the authup
 # release, so bumping authup means bumping the dependency version in Chart.yaml.
-# Chart 0.5.10 ships authup 1.0.0-beta.80. Hub image >= 0.24.0 requires >= beta.78 (the
+# Chart 0.5.11 ships authup 1.0.0-beta.81. Hub image >= 0.24.0 requires >= beta.78 (the
 # UI reads the status document at /.well-known/authup-configuration and the components
 # split out of client-web-kit). Hub image >= 0.20.0 requires >= beta.75: the
 # analysis file pages exchange the login token for a storage capability token, which
