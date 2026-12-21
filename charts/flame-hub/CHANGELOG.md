@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.8.0](https://github.com/PrivateAIM/helm/compare/flame-hub-1.7.0...flame-hub-1.8.0) (2026-12-21)
+
+
+### Features
+
+* **flame-hub:** add gateway.infrastructure value for the chart-managed Gateway ([173bca2](https://github.com/PrivateAIM/helm/commit/173bca20ef9f1cba9c1d3f78f65273869dbd3925))
+* **flame-hub:** add gateway.infrastructure value for the chart-managed Gateway ([920cd58](https://github.com/PrivateAIM/helm/commit/920cd58969aa71d2e731a9d185c3c645390bce34))
+* **flame-hub:** bump authup chart to 0.5.12 (beta.82) ([103f2e0](https://github.com/PrivateAIM/helm/commit/103f2e028cbcdc8f8065ae1e68cce3d4f69d8b48))
+* **flame-hub:** bump authup chart to 0.5.12 (beta.82) ([10379cf](https://github.com/PrivateAIM/helm/commit/10379cf60456a45e0bfe48b28c136cd1f1864598))
+* **flame-hub:** bump hub to 0.27.0 and authup chart to 0.5.11 (beta.81) ([c480f1b](https://github.com/PrivateAIM/helm/commit/c480f1b66b812413fbc81cdebcd3026cd52f0436))
+* **flame-hub:** bump hub to 0.27.0 and authup chart to 0.5.11 (beta.81) ([3aef70a](https://github.com/PrivateAIM/helm/commit/3aef70ae7ae84aebfcb38c95febe16d754851261))
+* **flame-hub:** bump hub to 0.27.1 ([90b0725](https://github.com/PrivateAIM/helm/commit/90b0725816ffadbbe041c3429e44aa6db803e42f))
+* **flame-hub:** bump hub to 0.27.1 ([d758560](https://github.com/PrivateAIM/helm/commit/d758560f0c2582af01d0d2426dfc8ef3e8abd580))
+* **hub:** replace nginx snippets with policies ([#261](https://github.com/PrivateAIM/helm/issues/261)) ([0297150](https://github.com/PrivateAIM/helm/commit/0297150ddd5d9f6632ac349bc4d05b1bc37498e8))
+* **hub:** replace nginx snippets with policies ([#261](https://github.com/PrivateAIM/helm/issues/261)) ([992d77a](https://github.com/PrivateAIM/helm/commit/992d77a0002d8bcde03506c8dfb77aaa5c54133e))
+
 ## [1.7.0](https://github.com/PrivateAIM/helm/compare/flame-hub-1.6.1...flame-hub-1.7.0) (2026-12-17)
 
 
