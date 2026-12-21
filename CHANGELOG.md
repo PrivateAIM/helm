@@ -1,5 +1,29 @@
 # Changelog
 
+## [1.8.0](https://github.com/PrivateAIM/helm/compare/root-1.7.0...root-1.8.0) (2026-12-21)
+
+
+### Features
+
+* **flame-hub:** add gateway.infrastructure value for the chart-managed Gateway ([173bca2](https://github.com/PrivateAIM/helm/commit/173bca20ef9f1cba9c1d3f78f65273869dbd3925))
+* **flame-hub:** add gateway.infrastructure value for the chart-managed Gateway ([920cd58](https://github.com/PrivateAIM/helm/commit/920cd58969aa71d2e731a9d185c3c645390bce34))
+* **flame-hub:** bump authup chart to 0.5.12 (beta.82) ([103f2e0](https://github.com/PrivateAIM/helm/commit/103f2e028cbcdc8f8065ae1e68cce3d4f69d8b48))
+* **flame-hub:** bump authup chart to 0.5.12 (beta.82) ([10379cf](https://github.com/PrivateAIM/helm/commit/10379cf60456a45e0bfe48b28c136cd1f1864598))
+* **flame-hub:** bump hub to 0.27.0 and authup chart to 0.5.11 (beta.81) ([c480f1b](https://github.com/PrivateAIM/helm/commit/c480f1b66b812413fbc81cdebcd3026cd52f0436))
+* **flame-hub:** bump hub to 0.27.0 and authup chart to 0.5.11 (beta.81) ([3aef70a](https://github.com/PrivateAIM/helm/commit/3aef70ae7ae84aebfcb38c95febe16d754851261))
+* **flame-hub:** bump hub to 0.27.1 ([90b0725](https://github.com/PrivateAIM/helm/commit/90b0725816ffadbbe041c3429e44aa6db803e42f))
+* **flame-hub:** bump hub to 0.27.1 ([d758560](https://github.com/PrivateAIM/helm/commit/d758560f0c2582af01d0d2426dfc8ef3e8abd580))
+* **hub:** replace nginx snippets with policies ([#261](https://github.com/PrivateAIM/helm/issues/261)) ([0297150](https://github.com/PrivateAIM/helm/commit/0297150ddd5d9f6632ac349bc4d05b1bc37498e8))
+* **hub:** replace nginx snippets with policies ([#261](https://github.com/PrivateAIM/helm/issues/261)) ([992d77a](https://github.com/PrivateAIM/helm/commit/992d77a0002d8bcde03506c8dfb77aaa5c54133e))
+
+
+### Bug Fixes
+
+* **flame-node:** correct pod orchestrator port, replicas and startup probe ([692278a](https://github.com/PrivateAIM/helm/commit/692278a60c60a7188e043ab57501b555cbf2e437))
+* **flame-node:** correct pod orchestrator port, replicas and startup probe ([9dda54a](https://github.com/PrivateAIM/helm/commit/9dda54a34b876361e3803219501ef278186f27e8))
+* **node:** bump node messenger to v0.1.2 ([40093d0](https://github.com/PrivateAIM/helm/commit/40093d0bfd4928074e028412532943255a518485))
+* **node:** bump node messenger to v0.1.2 ([b2c7d9c](https://github.com/PrivateAIM/helm/commit/b2c7d9c6994581668efe16f7d52c751a99c18786))
+
 ## [1.7.0](https://github.com/PrivateAIM/helm/compare/root-1.6.1...root-1.7.0) (2026-12-17)
 
 
