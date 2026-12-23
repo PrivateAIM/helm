@@ -514,7 +514,7 @@ redis:
     # by the authup subchart). The settings below configure the chart-managed Redis pod.
     image:
         repository: "redis"
-        tag: "8.2.1"
+        tag: "8.12.1"
         pullPolicy: "IfNotPresent"
     auth:
         # Password override; leave empty for auto-generation into flame-hub-auth.
