@@ -56,6 +56,8 @@ data:
       - attributes:
           name: registry_project_manage
       - attributes:
+          name: registry_project_secret_read
+      - attributes:
           name: node_read
       - attributes:
           name: node_create
