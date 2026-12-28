@@ -282,9 +282,14 @@ Return the Secret keys holding the S3 access and secret key, as a dict with "acc
 */}}
 {{- define "storageService.s3.secretKeys" -}}
 {{- if include "storageService.s3.external" . -}}
-    {{- $akName := .Values.storageService.s3.existingSecretAccessKeyName | default "accessKey" -}}
-    {{- $skName := .Values.storageService.s3.existingSecretSecretKeyName | default "secretKey" -}}
-    {{- dict "accessKey" $akName "secretKey" $skName | toJson -}}
+{{- $accessKey := "accessKey" -}}
+{{- $secretKey := "secretKey" -}}
+{{- /* The Secret the chart creates always uses the default names. */ -}}
+{{- if .Values.storageService.s3.existingSecret -}}
+{{- $accessKey = .Values.storageService.s3.existingSecretAccessKeyName | default $accessKey -}}
+{{- $secretKey = .Values.storageService.s3.existingSecretSecretKeyName | default $secretKey -}}
+{{- end -}}
+{{- dict "accessKey" $accessKey "secretKey" $secretKey | toJson -}}
 {{- else -}}
 {{- dict "accessKey" "admin_access_key_id" "secretKey" "admin_secret_access_key" | toJson -}}
 {{- end -}}

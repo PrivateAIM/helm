@@ -260,9 +260,9 @@ storageService:
     ## Create it with:
     ##       kubectl create secret generic SECRET_NAME --from-literal=accessKey=... --from-literal=secretKey=...
     existingSecret: ""
-    ## @param storageService.s3.existingSecretAccessKeyName The key name for the access key in the existing secret.
+    ## @param storageService.s3.existingSecretAccessKeyName The key name for the access key in the existing secret. Ignored when existingSecret is not set.
     existingSecretAccessKeyName: ""
-    ## @param storageService.s3.existingSecretSecretKeyName The key name for the secret key in the existing secret.
+    ## @param storageService.s3.existingSecretSecretKeyName The key name for the secret key in the existing secret. Ignored when existingSecret is not set.
     existingSecretSecretKeyName: ""
     ## @param storageService.s3.bucket Bucket used by the storage service. When using an external S3 instance
     ## (storageService.s3.endpoint), this bucket must already exist and be writable with the provided credentials.
