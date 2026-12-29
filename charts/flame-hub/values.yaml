@@ -869,3 +869,17 @@ harborProxy:
 externalHarbor:
     enabled: false
     URL: ""
+
+# Mirror the images of the released FLAME Node charts into this Hub's Harbor (project node-images,
+# the layout the Node chart's values_harbor.yaml pulls from), for Nodes without internet access.
+# hub-seeder sync-node-images runs as the Harbor admin after every install and upgrade (Helm hook Job).
+nodeImageSync:
+    enabled: false
+    # Oldest flame-node chart version to mirror (x.y.z); empty: all.
+    minVersion: ""
+    # Only log what would change.
+    dryRun: false
+    # 2.3.0 is the first hub-seeder release with sync-node-images.
+    image:
+        repository: "ghcr.io/privateaim/hub-seeder"
+        tag: "2.3.0"

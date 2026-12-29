@@ -11,7 +11,7 @@ spec:
           type: RuntimeDefault
       initContainers:
         - name: {{ include "blaze.fullname" . }}-node-fhir-test-data-populator-init-wait
-          image: busybox
+          image: busybox:1.38
           securityContext:
             runAsNonRoot: true
             runAsUser: 65534

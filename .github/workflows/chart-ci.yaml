@@ -3,6 +3,8 @@ name: Chart CI
 # Two separate checks:
 # - "helm (<chart>)": helm lint --strict and helm template with every committed values file
 #   (.github/scripts/render-chart.sh). Meant as the required check for merges into develop and master.
+#   For flame-node it also lists the chart's images (.github/scripts/chart-images.py) and fails on
+#   an image that cannot be pinned.
 # - "kubeconform": validates the rendered manifests against the Kubernetes and CRD schemas.
 #   Informational: not meant to be required in branch protection.
 
@@ -49,6 +51,20 @@ jobs:
 
       - name: Lint and render
         run: .github/scripts/render-chart.sh "charts/${{ matrix.chart }}" "rendered/${{ matrix.chart }}"
+
+      # The release writes this list into the published flame-node chart (artifacthub.io/images);
+      # fail here already if an image cannot be pinned (no tag, "latest", digest only).
+      - name: Set up Python
+        if: matrix.chart == 'flame-node'
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - name: List images
+        if: matrix.chart == 'flame-node'
+        run: |
+          pip install pyyaml==6.0.3
+          .github/scripts/chart-images.py charts/flame-node --set dataStore.enabled=true
 
       - name: Upload rendered manifests
         uses: actions/upload-artifact@v7.0.2

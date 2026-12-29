@@ -1,0 +1,71 @@
+{{- if .Values.nodeImageSync.enabled }}
+# Syncs the Node images after every install and upgrade: the Hub is upgraded first, and a Hub upgrade
+# usually brings a new Node chart. A failed sync is logged as an error but exits 0, so it never fails
+# the release; "timeout 300" keeps a hanging Harbor from eating the Helm/Flux timeout. Only a pod that
+# cannot run at all (e.g. image pull) fails the hook. The Job and its logs stay until the next upgrade.
+apiVersion: batch/v1
+kind: Job
+metadata:
+    name: {{ .Release.Name }}-flame-hub-node-image-sync-upgrade
+    labels:
+        app: {{ .Release.Name }}-flame-hub-node-image-sync
+    annotations:
+        helm.sh/hook: post-install,post-upgrade
+        helm.sh/hook-delete-policy: before-hook-creation
+spec:
+    backoffLimit: 0
+    activeDeadlineSeconds: 600
+    template:
+        metadata:
+            labels:
+                app: {{ .Release.Name }}-flame-hub-node-image-sync
+                appGroup: "{{ .Release.Name }}-flame-hub"
+        spec:
+            restartPolicy: Never
+            automountServiceAccountToken: false
+            securityContext:
+                runAsNonRoot: true
+                runAsUser: 65534
+                runAsGroup: 65534
+                seccompProfile:
+                    type: RuntimeDefault
+            containers:
+                -   name: sync
+                    image: "{{ .Values.nodeImageSync.image.repository }}:{{ .Values.nodeImageSync.image.tag }}"
+                    command:
+                        - sh
+                        - -c
+                        - |
+                          timeout 300 node dist/cli/index.mjs sync-node-images
+                          rc=$?
+                          if [ "$rc" -ne 0 ]; then
+                            case "$rc" in 124|143) reason="timed out after 300s" ;; *) reason="exit code $rc" ;; esac
+                            echo "ERROR: node image sync FAILED ($reason), see the errors above. Exiting 0 so the Helm release is not failed." >&2
+                          fi
+                          exit 0
+                    env:
+                        -   name: HARBOR_URL
+                            value: {{ include "harbor.baseURL" . | required "nodeImageSync needs harbor.externalURL or externalHarbor.URL" | quote }}
+                        -   name: HARBOR_USERNAME
+                            value: {{ .Values.harbor.adminUsername | quote }}
+                        -   name: HARBOR_PASSWORD
+                            valueFrom:
+                                secretKeyRef:
+                                    name: {{ include "flameHub.harbor.secretName" . | quote }}
+                                    key: harbor-admin-password
+                        -   name: NODE_CHART_MIN_VERSION
+                            value: {{ .Values.nodeImageSync.minVersion | quote }}
+                        -   name: DRY_RUN
+                            value: {{ .Values.nodeImageSync.dryRun | toString | quote }}
+                    securityContext:
+                        allowPrivilegeEscalation: false
+                        readOnlyRootFilesystem: true
+                        capabilities:
+                            drop: ["ALL"]
+                    resources:
+                        requests:
+                            cpu: 10m
+                            memory: 128Mi
+                        limits:
+                            memory: 256Mi
+{{- end }}
