@@ -86,10 +86,19 @@ Return the normalized hostname for all node components. Source of truth: expose.
 
 
 {{/*
-Return the hub IDP issuer URL, combining hub.endpoints.auth with hub.auth.userRealm e.g. "https://auth.privateaim.dev/realms/myRealm"
+Return the name of the realm in which the users and the Hub client of the node are registered.
+hub.auth.userRealm is the legacy name of hub.auth.realm. Neither has a default in values.yaml,
+as a default of hub.auth.realm would win over a legacy value set by a site.
+*/}}
+{{- define "hub.auth.realm" -}}
+{{- .Values.hub.auth.realm | default .Values.hub.auth.userRealm | default "master" -}}
+{{- end -}}
+
+{{/*
+Return the hub IDP issuer URL, combining hub.endpoints.auth with hub.auth.realm e.g. "https://auth.privateaim.dev/realms/myRealm"
 */}}
 {{- define "hub.auth.issuerUrl" -}}
-{{- $realm := required "hub.auth.userRealm is required" .Values.hub.auth.userRealm -}}
+{{- $realm := include "hub.auth.realm" . -}}
 {{- printf "%s/realms/%s" (.Values.hub.endpoints.auth | trimSuffix "/") $realm -}}
 {{- end -}}
 
@@ -99,7 +108,7 @@ the signing keys of every realm.
 The Hub creates each analysis's Authup client in the analysis's realm (= its project's realm),
 and Authup signs the analysis token with that realm's key. A realm-scoped
 /realms/<realm>/jwks would make message-broker, storage-service and pod-orchestrator reject
-(unknown kid) every analysis whose project lives outside hub.auth.userRealm.
+(unknown kid) every analysis whose project lives outside hub.auth.realm.
 */}}
 {{- define "hub.auth.jwksEndpoint" -}}
 {{- printf "%s/jwks" (.Values.hub.endpoints.auth | trimSuffix "/") -}}

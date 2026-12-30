@@ -4,7 +4,7 @@ hub:
   auth:
     clientId: ci-client-id
     clientSecret: ci-client-secret
-    userRealm: ci-realm
+    realm: ci-realm
   endpoints:
     core: https://core.hub.example.org
     auth: https://auth.hub.example.org
