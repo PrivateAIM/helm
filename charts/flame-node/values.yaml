@@ -123,8 +123,10 @@ hub:
     storage: https://storage.staging.privateaim.net
   ## Credentials used for retrieving a valid token from the hub using a robot account
   auth:
-    ## @param hub.auth.userRealm Realm (name) in which the users and the Hub client of this node are registered
-    userRealm: "master"
+    ## @param hub.auth.realm Realm (name) in which the users and the Hub client of this node are registered. Defaults to "master"
+    realm: ""
+    ## @param hub.auth.userRealm Deprecated: use hub.auth.realm, which wins if both are set
+    userRealm: ""
     ## @param hub.auth.clientId Client ID for the node hub client
     clientId:
     ## @param hub.auth.clientSecret Client secret for the node hub client

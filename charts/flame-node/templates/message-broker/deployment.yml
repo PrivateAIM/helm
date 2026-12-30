@@ -78,7 +78,7 @@ spec:
             - name: HUB_URL
               value: {{ required "A valid HUB Messenger base URL is required." .Values.hub.endpoints.messenger | quote }}
             - name: REALM
-              value: {{ required "hub.auth.userRealm is required" .Values.hub.auth.userRealm | quote }}
+              value: {{ include "hub.auth.realm" . | quote }}
             - name: CLIENT_ID
               value: {{ required "A client ID for the Hub is required." .Values.hub.auth.clientId | quote }}
             - name: CLIENT_SECRET
