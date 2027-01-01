@@ -586,7 +586,7 @@ seaweedfs:
 postgresql:
     image:
         repository: "postgres"
-        tag: "17.6"
+        tag: "17.12"
         pullPolicy: "IfNotPresent"
     auth:
         # Superuser the services authenticate as
